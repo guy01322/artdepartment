@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Art Department Manager</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#fbfbfd;--bg2:#f2f2f7;--sf:#fff;--tx:#1d1d1f;--tx2:#6e6e73;--ac:#0a84ff;--acs:#e8f2ff;--bd:#e3e3e8;--ok:#30a46c;--wr:#d99a00;--er:#e5484d;--sh:0 4px 20px rgba(0,0,0,.06)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111113;--bg2:#1a1a1d;--sf:#222226;--tx:#f5f5f7;--tx2:#98989f;--ac:#4aa3ff;--acs:#16293f;--bd:#34343a;--sh:0 4px 20px rgba(0,0,0,.4)}}
+:root[data-theme="dark"]{--bg:#111113;--bg2:#1a1a1d;--sf:#222226;--tx:#f5f5f7;--tx2:#98989f;--ac:#4aa3ff;--acs:#16293f;--bd:#34343a;--sh:0 4px 20px rgba(0,0,0,.4)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Inter,-apple-system,"Sukhumvit Set","Noto Sans Thai",system-ui,sans-serif}
+#app{display:grid;grid-template-columns:250px 1fr;min-height:100vh;transition:grid-template-columns .3s cubic-bezier(.4,0,.2,1)}
+#app.c{grid-template-columns:64px 1fr}
+aside{background:var(--bg2);border-right:1px solid var(--bd);padding:14px 10px;position:sticky;top:0;height:100vh;overflow:auto}
+.c .lb{display:none}
+.nv{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:12px;cursor:pointer;color:var(--tx);transition:.2s;border:0;background:none;width:100%;font:inherit;text-align:left}
+.nv:hover{background:var(--bd)}.nv.on{background:var(--acs);color:var(--ac);font-weight:600}
+.pj{font-size:12px;color:var(--tx2);padding:12px 12px 4px}
+main{padding:68px 32px 28px;max-width:1200px;width:100%;animation:in .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:16px;margin:0}.sub{color:var(--tx2);margin:0 0 20px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px}.sp{flex:1}
+button.b,label.b{background:var(--ac);color:#fff;border:0;border-radius:12px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer;transition:transform .18s,filter .18s;display:inline-block}
+.b:hover{filter:brightness(1.08)}.b:active{transform:scale(.96)}
+.b.g{background:var(--bg2);color:var(--tx)}.b.r{background:none;color:var(--er);border:1px solid var(--bd)}.b.s{padding:5px 11px;font-size:13px}
+input,textarea,select{width:100%;background:var(--sf);color:var(--tx);border:1px solid var(--bd);border-radius:12px;padding:9px 12px;font:inherit;transition:border .2s,box-shadow .2s}
+input:focus,textarea:focus,select:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px var(--acs)}
+textarea{min-height:80px;resize:vertical}.bar input{max-width:260px}.bar select{width:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:20px;box-shadow:var(--sh);overflow:hidden;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.card.h{cursor:pointer}.card.h:hover{transform:translateY(-3px)}
+.cv{height:130px;background:linear-gradient(135deg,#0a84ff,#5e5ce6);background-size:cover;background-position:center;display:flex;align-items:flex-end;padding:10px}
+.cb{padding:14px}.cb p{margin:4px 0 0;color:var(--tx2);font-size:13px}
+.pill{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;background:var(--bg2);color:var(--tx2);margin:2px 4px 2px 0}
+.pill.a{background:var(--acs);color:var(--ac)}.pill.w{background:#f5a52430;color:var(--wr)}.pill.o{background:#30a46c26;color:var(--ok)}.pill.e{background:#e5484d22;color:var(--er)}
+.stp{cursor:pointer}
+table{width:100%;border-collapse:collapse;background:var(--sf);border-radius:16px;overflow:hidden;border:1px solid var(--bd)}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--bd);vertical-align:top}th{font-size:12px;color:var(--tx2);font-weight:600;background:var(--bg2)}
+.ov{overflow-x:auto}
+.th{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--bg2)}
+.strip{display:flex;gap:6px;padding:8px;overflow-x:auto}.strip img{width:64px;height:64px;object-fit:cover;border-radius:10px;cursor:zoom-in}
+[data-drag] img{-webkit-user-drag:none}[data-drag]{transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .2s}.dov{transform:translateX(30px)!important;outline:2px dashed var(--ac);outline-offset:2px}tr.dov{transform:none!important;outline:0}tr.dov td{transform:translateX(30px);background:var(--acs);transition:transform .22s}.dg{opacity:.4}
+.hd{cursor:grab;color:var(--tx2);padding:0 6px;user-select:none}
+.st{background:none;border:0;font-size:19px;cursor:pointer;color:#f5a524;padding:0 4px;transition:transform .18s}.st:active{transform:scale(1.4)}
+.sc{margin-bottom:10px}.sh{display:flex;gap:8px;align-items:center;padding:12px 14px;cursor:pointer}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:10px 0}
+.g2 h3{font-size:12px;color:var(--tx2);margin:0 0 4px}
+pre.ref{white-space:pre-wrap;font:inherit;max-height:110px;overflow:auto;background:var(--bg2);border-radius:12px;padding:10px;margin:0}
+.gm{display:grid;grid-template-columns:300px 250px 1fr;gap:18px;align-items:start}.lc{position:sticky;top:20px}.b.nl{width:100%;padding:24px 16px;font-size:18px;border-radius:20px;margin-bottom:12px;box-shadow:var(--sh)}.lkc{background:var(--sf);border:1px solid var(--bd);border-radius:18px;padding:16px;margin-bottom:10px;cursor:pointer;display:flex;flex-direction:column;gap:6px;font-size:16px;transition:transform .2s,border-color .2s,background .2s}.lkc:hover{transform:translateY(-2px)}.lkc.on{border-color:var(--ac);background:var(--acs);box-shadow:0 0 0 2px var(--ac)}
+.av{width:150px;height:150px;border-radius:50%;margin:0 auto 10px;background:linear-gradient(135deg,#0a84ff,#5e5ce6);color:#fff;font-size:56px;display:flex;align-items:center;justify-content:center;background-size:cover;background-position:center}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-top:14px}
+.slot{background:var(--bg2);border:1px dashed var(--bd);border-radius:18px;padding:10px;min-height:150px}
+.sl{font-size:12px;color:var(--tx2);font-weight:600;margin-bottom:6px}
+.it{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:6px;margin-bottom:6px;cursor:pointer;position:relative;transition:transform .2s}.it:hover{transform:scale(1.02)}
+.tile{width:100%;aspect-ratio:1;border-radius:10px;object-fit:cover;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:30px}
+.nm{font-size:13px;margin-top:4px;word-break:break-word}
+.x{position:absolute;top:4px;right:4px;border:0;background:#0006;color:#fff;border-radius:99px;width:22px;height:22px;cursor:pointer}
+#md{position:fixed;inset:0;background:rgba(0,0,0,.35);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+#md.o{display:flex;animation:fd .2s}@keyframes fd{from{opacity:0}}
+#mb{background:var(--sf);border-radius:24px;padding:24px;width:min(560px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:pp .3s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes pp{from{opacity:0;transform:scale(.94)}}
+#mb img.big{max-width:100%;border-radius:16px;display:block}
+.f{margin-bottom:12px}.f>label{display:block;font-size:12px;color:var(--tx2);margin-bottom:4px}
+.ck{display:flex;flex-wrap:wrap;gap:6px}.ck label{background:var(--bg2);border-radius:99px;padding:3px 10px;font-size:13px;cursor:pointer}.ck input{width:auto;margin-right:4px}
+.th2{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.th2 div{position:relative}.th2 img{width:80px;height:80px;object-fit:cover;border-radius:12px}
+.th2 button{position:absolute;top:-6px;right:-6px;border:0;border-radius:99px;width:22px;height:22px;background:var(--er);color:#fff;cursor:pointer}
+.em{text-align:center;color:var(--tx2);padding:50px 20px;background:var(--sf);border:1px dashed var(--bd);border-radius:20px}
+#ts{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:99px;z-index:60;display:none;max-width:90vw}
+.ref{color:var(--tx2);font-size:12px}
+@media(max-width:760px){#app,#app.c{grid-template-columns:1fr}aside{position:static;height:auto;display:flex;overflow-x:auto;gap:4px;padding:8px}.pj,#cl{display:none}main{padding:64px 14px 18px}.gm{grid-template-columns:1fr}}
+.card{position:relative}.st{font-size:22px}.lnk{cursor:pointer}
+.card .st,.it .st{position:absolute;top:8px;right:8px;z-index:2;font-size:25px;width:38px;height:38px;border-radius:99px;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 1px 6px rgba(0,0,0,.22)}
+.card .stp,.it .stp{position:absolute;top:10px;left:10px;z-index:2;margin:0;padding:3px 12px;font-weight:600;box-shadow:0 1px 6px rgba(0,0,0,.22)}
+.card .stp.o,.it .stp.o{background:#30a46c;color:#fff}.card .stp.e,.it .stp.e{background:#e5484d;color:#fff}.card .stp.w,.it .stp.w{background:#f5a524;color:#1d1d1f}
+.cb>b,td>b{font-size:18px}.cb h2{font-size:20px}.nm{font-size:16px;font-weight:600;padding-right:34px}.lkc b{font-size:18px}
+.sl{font-size:16px;font-weight:700;color:var(--tx);text-align:center;margin-bottom:10px}
+.x{top:auto;bottom:6px;right:6px;background:var(--bg2);color:inherit;width:30px;height:30px;font-size:15px}
+.pimg{width:100%;height:auto;border-radius:16px;display:block;margin:0 0 12px;cursor:zoom-in}
+.ck label:has(input:checked){background:var(--acs);color:var(--ac)}
+.plus{position:relative;display:block;width:100%;height:64px;border:0;border-radius:20px;background:#e4e4ea;box-shadow:6px 6px 14px rgba(0,0,0,.13),-6px -6px 14px rgba(255,255,255,.9),inset 1px 1px 2px rgba(255,255,255,.7);cursor:pointer;transition:box-shadow .2s,transform .18s}
+.plus::before,.plus::after{content:"";position:absolute;left:50%;top:50%;background:#8e8e98;border-radius:3px;transform:translate(-50%,-50%);box-shadow:1px 1px 2px rgba(255,255,255,.8),-1px -1px 2px rgba(0,0,0,.15)}
+.plus::before{width:28px;height:6px}.plus::after{width:6px;height:28px}
+.plus:hover{transform:translateY(-1px)}.plus:active{box-shadow:inset 5px 5px 12px rgba(0,0,0,.16),inset -5px -5px 12px rgba(255,255,255,.9)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .plus{background:#2c2c32;box-shadow:6px 6px 14px rgba(0,0,0,.5),-4px -4px 12px rgba(255,255,255,.05)}:root:not([data-theme="light"]) .plus::before,:root:not([data-theme="light"]) .plus::after{background:#9a9aa4;box-shadow:none}:root:not([data-theme="light"]) .plus:active{box-shadow:inset 4px 4px 10px rgba(0,0,0,.5),inset -3px -3px 8px rgba(255,255,255,.05)}}
+.st{color:var(--ac)}.st svg{display:block;pointer-events:none}.st.on svg path{fill:currentColor}.st:hover{transform:scale(1.12)}
+.card .st svg,.it .st svg{width:22px;height:22px}
+.tr{color:var(--tx);display:block;pointer-events:none}.x{display:flex;align-items:center;justify-content:center;padding:0}.b.r.s{display:inline-flex;align-items:center;justify-content:center}
+.tg{width:50px;height:30px;border-radius:99px;border:0;background:#c7c7cc;position:relative;cursor:pointer;transition:background .25s;flex:none;padding:0}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:transform .25s cubic-bezier(.3,.8,.3,1)}
+.tg.on{background:var(--ac)}.tg.on::after{transform:translateX(20px)}
+.ph{border:2px dashed var(--ac);background:var(--acs);box-sizing:border-box;transition:all .2s}tr.ph td{border:2px dashed var(--ac);background:var(--acs);padding:0}
+:root[data-theme="dark"] .plus{background:#2c2c32;box-shadow:6px 6px 14px rgba(0,0,0,.5),-4px -4px 12px rgba(255,255,255,.05)}:root[data-theme="dark"] .plus::before,:root[data-theme="dark"] .plus::after{background:#9a9aa4;box-shadow:none}:root[data-theme="dark"] .plus:active{box-shadow:inset 4px 4px 10px rgba(0,0,0,.5),inset -3px -3px 8px rgba(255,255,255,.05)}
+.tgf{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:20px;z-index:40;display:flex;align-items:center;gap:10px;background:var(--sf);border:1px solid var(--bd);border-radius:99px;padding:6px 8px 6px 14px;box-shadow:var(--sh);font-size:13px;color:var(--tx2)}
+.acts{display:flex;align-items:center;gap:8px}.acts .b{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 14px;line-height:1;margin:0}.acts .b.r{width:40px;padding:0}
+:root[data-theme="light"] .st{color:#ff4d6d}
+.mood{display:grid;grid-template-columns:repeat(2,1fr);height:150px;background:var(--bg2);color:var(--tx2);align-items:center;justify-items:center}.mood img{width:100%;height:75px;object-fit:cover;display:block}.mood.n1{grid-template-columns:1fr}.mood.n1 img{height:150px}
+.bw{overflow:auto;height:calc(100vh - 230px);min-height:420px;border:1px solid var(--bd);border-radius:20px;background:var(--bg2)}
+.bd{position:relative;background-image:radial-gradient(var(--bd) 1.2px,transparent 1.2px);background-size:24px 24px}
+.bi{position:absolute;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.2);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;background:var(--sf)}.bi:active{cursor:grabbing}
+.bi>img{width:100%;height:100%;object-fit:cover;border-radius:14px;display:block;pointer-events:none}.bc{outline:2px solid var(--ac)}
+.bl{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;padding:22px 10px 8px;border-radius:0 0 14px 14px;font-weight:700;pointer-events:none}
+.av2{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:56px;color:#fff;background:linear-gradient(135deg,#0a84ff,#5e5ce6);border-radius:14px;pointer-events:none}
+.rh{position:absolute;width:16px;height:16px;background:var(--ac);border:2px solid #fff;border-radius:4px;opacity:0;transition:opacity .15s;z-index:3}.bi:hover .rh{opacity:1}
+.rh[data-h=tl]{left:-8px;top:-8px;cursor:nwse-resize}.rh[data-h=tr]{right:-8px;top:-8px;cursor:nesw-resize}.rh[data-h=bl]{left:-8px;bottom:-8px;cursor:nesw-resize}.rh[data-h=br]{right:-8px;bottom:-8px;cursor:nwse-resize}
+.bx{position:absolute;top:-16px;left:50%;transform:translateX(-50%);width:32px;height:32px;border-radius:99px;border:0;background:var(--sf);box-shadow:0 2px 8px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;opacity:0;transition:opacity .15s;z-index:3}.bi:hover .bx{opacity:1}
+@media(hover:none){.rh,.bx{opacity:1}}
+#md{z-index:9999!important}#ts{z-index:10000!important}.bd{isolation:isolate}.bw{position:relative;z-index:0}
+.pill.n{background:#1f3a93;color:#fff}
+.lkt{position:absolute;left:calc(100% + 10px);top:0;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}.lkt img,.lkn{object-fit:cover;border-radius:10px;box-shadow:0 3px 10px rgba(0,0,0,.25);background:var(--sf)}.lkn{display:flex;align-items:center;justify-content:center;font-size:22px}
+.bl small{display:block;font-weight:400;font-size:12px;opacity:.9}
+.bx2{position:absolute;top:-16px;left:calc(50% + 26px);width:32px;height:32px;border-radius:99px;border:0;background:var(--sf);box-shadow:0 2px 8px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;opacity:0;transition:opacity .15s;z-index:3;font-size:15px}.bi:hover .bx2{opacity:1}
+@media(hover:none){.bx2{opacity:1}}
+.lkp{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}.lkp .lkc{margin:0}
+.nv svg{flex:none}
+.crumb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--tx2);margin:-40px 0 16px}.crumb a{cursor:pointer;color:var(--tx2)}.crumb a:hover{color:var(--ac)}.crumb span{color:var(--tx);font-weight:600}.crumb i{font-style:normal;opacity:.5}
+.rings{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:18px 0}.rg{display:flex;align-items:center;gap:14px;padding:14px}.rg b{font-size:16px}.rg p{margin:2px 0 0;color:var(--tx2)}
+.tl{display:flex;flex-wrap:wrap;gap:6px}.tc{min-width:34px;height:34px;padding:0 8px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;cursor:pointer;transition:transform .18s}.tc:hover{transform:translateY(-2px)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 5px 0 12px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:16px 0}.stp2{display:flex;gap:12px;align-items:center;background:var(--acs);border-radius:18px;padding:14px;cursor:pointer;transition:transform .2s}.stp2:hover{transform:translateY(-2px)}.stp2 p{margin:2px 0 0;font-size:12px;color:var(--tx2)}.stp2 .nn{flex:none;width:32px;height:32px;border-radius:50%;background:var(--ac);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}.stp2.done{background:var(--bg2);opacity:.7}.stp2.done .nn{background:var(--ok)}
+.skl{height:14px;border-radius:8px;margin:10px 0;background:linear-gradient(90deg,var(--bg2) 25%,var(--bd) 50%,var(--bg2) 75%);background-size:200% 100%;animation:sh 1.2s infinite}@keyframes sh{to{background-position:-200% 0}}
+.ub{margin-left:12px;background:var(--bg);color:var(--tx);border:0;border-radius:99px;padding:3px 12px;font:inherit;font-weight:700;cursor:pointer}
+.bz{position:relative}.bd{cursor:grab}.gl{position:absolute;display:none;background:#ff3b6b;z-index:99999;pointer-events:none}.gv{top:0;bottom:0;width:1px}.gh{left:0;right:0;height:1px}
+.sy{font-size:12px;padding:2px 10px;border-radius:99px;background:var(--bg2);color:var(--tx2)}.sy.ok{color:var(--ok)}.sy.er{color:var(--er)}.mg{margin-bottom:16px;background:var(--acs);border-color:transparent}.mg p{margin:4px 0 10px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><aside id="sb"></aside><main id="mn"></main></div>
+<div id="md"><div id="mb"></div></div><div id="ts"></div>
+<script>
+const K="artdept.v1";
+let S={projects:[],cur:null,view:"projects",grid:false,q:"",sort:"def",open:{},ch:null,lk:null},draft=null,form=null,dr=null,cb=null,sd=null,ld=null,pb=null,undoS=null;
+try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const $=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const P=()=>S.projects.find(p=>p.id==S.cur),arr=k=>k=="projects"?S.projects:k=="looks"?P().chars.find(x=>x.id==S.ch).looks:P()[k];
+function toast(t,u){const e=$("#ts");e.innerHTML=String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;")+(u?' <button class="ub" data-a="undo">เลิกทำ</button>':"");e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",u?8000:3500)}
+function save(){if(ONL.on){try{localStorage.setItem(K2,JSON.stringify({...S,projects:[],open:{}}))}catch(e){}queueSync();return}try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast("บันทึกไม่ได้: พื้นที่เบราว์เซอร์เต็ม ลองลบรูปบางส่วนหรือส่งออกข้อมูลสำรอง")}}
+function mig(p){p.scenes=p.scenes||[];sortScenes(p);p.scenes.forEach(s=>{if(s.loc===undefined&&s.heading){const r=parseHead(s.heading);if(r){s.ie=r.ie;s.loc=r.loc;s.time=r.time}}});
+ {const ns=[];(p.sets||[]).forEach(x=>{x.board=x.board||[];x.props=x.props||[];x.scenes=x.scenes||[];
+  if(x.imgs&&x.imgs.length){x.imgs.forEach((src,i)=>x.board.push({id:uid(),t:"img",src,x:40+i*40,y:40+i*40,w:240,h:180,z:i+1}));x.imgs=[]}
+  ns.push(x);if(x.scenes.length>1){x.scenes.slice(1).forEach(sid=>ns.push({id:uid(),name:x.name,desc:x.desc||"",note:x.note||"",props:[...x.props],scenes:[sid],board:[],imgs:[]}));x.scenes=[x.scenes[0]]}});p.sets=ns}
+ if(!p.sy){syncSets(p);p.sy=1}
+ p.chars=p.chars||[];p.pending=(p.pending||[]).filter(x=>x.kind!="costumes");
+ if(p.costumes.some(c=>c.character!==undefined)){const old=p.costumes;p.costumes=[];old.forEach(c=>{if(c.character===undefined){p.costumes.push(c);return}
+  const n=c.character||"ไม่ระบุตัวละคร";let ch=p.chars.find(x=>x.name==n);if(!ch){ch={id:uid(),name:n,desc:"",note:"",imgs:[],scenes:[],looks:[]};p.chars.push(ch)}
+  const ln=c.look||"ลุค 1";let lk=ch.looks.find(x=>x.name==ln);if(!lk){lk={id:uid(),name:ln,scenes:[]};ch.looks.push(lk)}
+  (c.scenes||[]).forEach(s=>{if(!lk.scenes.includes(s))lk.scenes.push(s);if(!ch.scenes.includes(s))ch.scenes.push(s)});
+  p.costumes.push({id:c.id,charId:ch.id,lookId:lk.id,cat:c.cat||"Other",name:c.desc||c.cat||"รายการ",imgs:c.imgs||[],desc:"",note:c.note||"",status:"none"})})}}
+const TYPES=["หนังสั้น","ภาพยนตร์","MV","โฆษณา","อื่น ๆ"],CATS=["Hair / Hairstyle","Top","Bottom","Outerwear","Accessories","Necklace","Shoes","Other"],ICO=["💇","👕","👖","🧥","👜","📿","👟","✨"];
+const ST=[["none","ไม่มี"],["have","มีแล้ว"],["borrowed","ยืม"]],STT={have:"มีแล้ว",none:"ไม่มี",borrowed:"ยืม"};
+const ICP={menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',projects:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',dash:'<path d="M5 20V10M12 20V4M19 20v-7"/>',script:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',props:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',sets:'<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M3 11h18M7 7l3-4M13 7l3-4"/>',chars:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',costumes:'<path d="M8 3L3 7l3 3 2-1v12h8V9l2 1 3-3-5-4a4 4 0 0 1-8 0z"/>',settings:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'};
+const IC=k=>`<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICP[k]||""}</svg>`;
+const snap=()=>{undoS=JSON.stringify(S.projects)};
+const tcl=t=>{t=t||"";return /กลางคืน|ดึก|เที่ยงคืน|NIGHT|MIDNIGHT|มืด/i.test(t)?["#1f3a93","#fff"]:/อาทิตย์|ตกดิน|SUNSET|SUNRISE|DAWN|DUSK|TWILIGHT|เย็น|พลบ|ค่ำ|รุ่ง/i.test(t)?["#f08a4b","#fff"]:/กลางวัน|DAY|เช้า|บ่าย|เที่ยง|NOON|MORNING|AFTERNOON/i.test(t)?["#f5c542","#1d1d1f"]:["#c7c7cc","#1d1d1f"]};
+function crumb(){const p=P();if(!p)return "";const nv=Object.fromEntries(NAV),a=(v,t)=>`<a data-a="nav" data-v="${v}">${t}</a>`,parts=[a("projects","โปรเจกต์"),a("dash",esc(p.name))];
+ if(S.view!="dash")parts.push(a(S.view,nv[S.view]||""));
+ if(S.view=="sets"&&S.sv){const s=p.sets.find(x=>x.id==S.sv);if(s)parts.push(`<span>${esc(s.name)}</span>`)}
+ if(S.view=="chars"&&S.ch){const c=p.chars.find(x=>x.id==S.ch);if(c)parts.push(`<span>${esc(c.name)}</span>`)}
+ return `<div class="crumb">${parts.join("<i>›</i>")}</div>`}
+function ring(h,t,l,c){const pc=t?Math.round(h*100/t):0;return `<div class="card rg"><svg viewBox="0 0 44 44" width="84" height="84"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--bg2)" stroke-width="5"/><circle cx="22" cy="22" r="18" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(pc*1.131).toFixed(1)} 113.1" transform="rotate(-90 22 22)"/><text x="22" y="26" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${pc}%</text></svg><div><b>${l}</b><p>${h} / ${t}</p></div></div>`}
+function steps(p){const s1=p.scenes.length>0,s2=s1&&p.pending.length==0,s3=p.chars.some(c=>c.looks.length);
+ const st=[[s1,"อัปโหลดบท","script","วางบทหรืออัปโหลดแล้วกด วิเคราะห์บท"],[s2,"ตรวจรายการ","script","ยืนยันหรือปฏิเสธพร็อพที่ระบบเสนอ"],[s3,"จัดชุดตัวละคร","chars","สร้างตัวละคร ลุค และชิ้นส่วนคอสตูม"]];
+ if(st.every(x=>x[0]))return "";
+ return `<div class="steps">${st.map((x,i)=>`<div class="stp2 ${x[0]?"done":""}" data-a="nav" data-v="${x[2]}"><span class="nn">${x[0]?"✓":i+1}</span><div><b>${x[1]}</b><p>${x[3]}</p></div></div>`).join("")}</div>`}
+function dashProg(p){const pe=p.props,ce=p.costumes,have=a=>a.filter(x=>x.status=="have").length,ms=p.sets.filter(x=>(x.board||[]).some(b=>b.t=="img")).length,
+  need=[...pe,...ce].filter(x=>(x.status||"none")=="none"),bor=[...pe,...ce].filter(x=>x.status=="borrowed");
+ const tl=p.scenes.length?`<h2 style="margin:22px 0 10px">ไทม์ไลน์ฉาก</h2><div class="tl">${p.scenes.map((s,i)=>{const c=tcl(s.time);return `<div class="tc" style="background:${c[0]};color:${c[1]}" data-a="gs" data-id="${s.id}" title="ฉาก ${esc(s.num||i+1)} ${esc(s.loc||s.heading||"")} ${esc(s.time||"")}">${esc(s.num||i+1)}</div>`}).join("")}</div><div class="ref" style="margin-top:8px"><span class="dot" style="background:#f5c542"></span>กลางวัน<span class="dot" style="background:#f08a4b"></span>เย็น/พระอาทิตย์ตก<span class="dot" style="background:#1f3a93"></span>กลางคืน<span class="dot" style="background:#c7c7cc"></span>ไม่ระบุ</div>`:"";
+ const td=(pe.length||ce.length)?`<div class="g2" style="margin-top:20px"><div><h3>ยังไม่มี (${need.length})</h3>${need.slice(0,14).map(x=>`<span class="pill e">${esc(x.name)}</span>`).join("")||"—"}${need.length>14?` <span class="ref">+${need.length-14}</span>`:""}</div><div><h3>ยืมอยู่ (${bor.length})</h3>${bor.map(x=>`<span class="pill w">${esc(x.name)}${x.borrower?" · "+esc(x.borrower):""}</span>`).join("")||"—"}</div></div>`:"";
+ return `<div class="rings">${ring(have(pe),pe.length,"Props หาแล้ว","var(--ok)")}${ring(have(ce),ce.length,"Costume หาแล้ว","var(--ac)")}${ring(ms,p.sets.length,"Set มีรูป Mood","#bf5af2")}</div>${tl}${td}`}
+const TR=`<svg class="tr" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M9 5V3.8c0-.7.5-1.3 1.2-1.3h3.6c.7 0 1.2.6 1.2 1.3V5z"/><rect x="3.5" y="5" width="17" height="2.4" rx="1.2" fill="currentColor"/><path fill="currentColor" d="M5.5 8.4h13l-.9 11.6a1.4 1.4 0 0 1-1.4 1.3H7.8a1.4 1.4 0 0 1-1.4-1.3z"/><path d="M9.6 12.4l4.8 4.8M14.4 12.4l-4.8 4.8" stroke="var(--sf)" stroke-width="2" stroke-linecap="round"/></svg>`;
+const HEART=`<svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 20.8S3.5 15.7 2.3 10.2C1.6 7 3.6 4.4 6.4 4.4c2.2 0 3.9 1.3 5.6 3.6 1.7-2.3 3.4-3.6 5.6-3.6 2.8 0 4.8 2.6 4.1 5.8C20.5 15.7 12 20.8 12 20.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`;
+const STF=[["","สถานะ: ทั้งหมด"],["have","สถานะ: มีแล้ว"],["none","สถานะ: ไม่มี"],["borrowed","สถานะ: ยืม"]];
+const imgN=it=>it.imgs&&it.imgs[0]?`<img class="th" src="${it.imgs[0]}">`:`<div class="th" style="display:flex;align-items:center;justify-content:center;color:var(--tx2)">ไม่มีรูป</div>`;
+function applyTheme(){document.documentElement.setAttribute("data-theme",S.theme)}
+const LOOKS=["ชุดลำลอง","ชุดนักเรียน","ชุดนักศึกษา","ชุดนอน","ชุดทางการ","ชุดออกกำลังกาย","ชุดทำงาน","ชุดแฟนตาซี","ชุดเปื้อน/ขาด"];
+const SORTS=[["scene","เรียงตามฉาก"],["qty","จำนวนมาก > จำนวนน้อย"],["qtyl","จำนวนน้อย > จำนวนมาก"],["def","ค่าเริ่มต้น"]];
+const SORTSC=[["def","ค่าเริ่มต้น"],["scene","เรียงตามฉาก"],["char","ตามตัวละคร"]];
+const CFG={
+props:{one:"พร็อพ",f:[["name","ชื่อพร็อพ","text"],["qty","จำนวนที่ต้องใช้","number"],["status","สถานะ (หาแล้วหรือยัง)","status"],["scenes","ฉากที่ใช้","scenes"],["desc","รายละเอียด","area"],["note","หมายเหตุสำหรับทีมงาน","area"],["imgs","รูปภาพอ้างอิง","imgs"]]},
+sets:{one:" Set/Scene",f:[["name","ชื่อฉาก/เซต","text"],["desc","รายละเอียดของฉาก","area"],["scenes","ฉากที่ใช้เซตนี้","sc1"],["props","พร็อพที่เกี่ยวข้อง","props"],["note","หมายเหตุการออกแบบและจัดตกแต่ง","area"]]},
+chars:{one:"ตัวละคร",f:[["name","ชื่อตัวละคร","text"],["desc","รายละเอียดตัวละคร","area"],["scenes","ฉากที่ตัวละครปรากฏ","scenes"],["note","หมายเหตุ","area"],["imgs","รูปอ้างอิงตัวละคร","imgs"]]},
+costumes:{one:" Costume",f:[["charId","ตัวละคร / ลุค","cl"],["name","ชื่อรายการ","text"],["cat","หมวดหมู่","cat"],["status","สถานะ (หาแล้วหรือยัง)","status"],["desc","รายละเอียด","area"],["note","หมายเหตุ","area"],["imgs","รูปภาพอ้างอิง","imgs"]]}};
+const NAV=[["dash","ภาพรวม"],["script","บท / Script Breakdown"],["props","Props"],["sets","Set/Scene"],["chars","ตัวละคร"],["costumes","Costume"],["settings","ตั้งค่าโปรเจกต์"]];
+const sceneName=(p,id)=>{const i=p.scenes.findIndex(s=>s.id==id);return i<0?"":"ฉาก "+(p.scenes[i].num||i+1)};
+const sceneRefs=(p,ids)=>(ids||[]).map(i=>sceneName(p,i)).filter(Boolean).map(n=>`<span class="pill a">${n}</span>`).join("");
+const dg=(k,id)=>k=="scenes"||k=="sets"||S.q||(k=="props"&&S.view=="props"&&(S.sort!="def"||S.stf))||(k=="costumes"&&S.view=="costumes"&&(S.sortC!="def"||S.stfC))?"":`draggable="true" data-drag="${k}" data-id="${id}"`;
+const star=(k,i)=>`<button class="st ${i.star?"on":""}" data-a="star" data-k="${k}" data-id="${i.id}" title="ปักหัวใจ">${HEART}</button>`;
+function stPill(k,i){const s=i.status||"none";return `<span class="pill ${{have:"o",none:"e",borrowed:"w"}[s]} stp" data-a="stt" data-k="${k}" data-id="${i.id}" title="กดเพื่อสลับสถานะ">${esc({have:"มีแล้ว",none:"ไม่มี",borrowed:"ยืม: "+(i.borrower||"-")}[s])}</span>`}
+const pc=i=>({have:"o",none:"e",borrowed:"w"}[i.status||"none"]);
+
+/* ---------- render ---------- */
+function render(){
+ const p=P();if(!NAV.some(n=>n[0]==S.view)&&S.view!="projects")S.view="dash";if(!p)S.view="projects";
+ $("#sb").innerHTML=`<button class="nv" data-a="collapse" id="cl">${IC("menu")}<span class="lb">ย่อเมนู</span></button>
+ <div class="tgf"><span id="sy" class="sy ${ONL.cls||""}">${esc(ONL.msg)}</span><span>${S.theme=="dark"?"โหมดมืด":"โหมดสว่าง"}</span><button class="tg ${S.theme=="dark"?"on":""}" data-a="theme" title="สลับโหมดสว่าง / มืด"></button></div>
+ <button class="nv ${S.view=="projects"?"on":""}" data-a="nav" data-v="projects">${IC("projects")}<span class="lb">โปรเจกต์ทั้งหมด</span></button>`+
+ (p?`<div class="pj lb">${esc(p.name)}</div>`+NAV.map(n=>`<button class="nv ${S.view==n[0]?"on":""}" data-a="nav" data-v="${n[0]}">${IC(n[0])}<span class="lb">${n[1]}</span></button>`).join(""):"");
+ const m=$("#mn");m.style.animation="none";void m.offsetWidth;m.style.animation="";
+ if(ONL.on&&(ONL.pending||(S.view!="projects"&&p&&!p.loaded))){m.innerHTML=(p?crumb():"")+`<div class="card cb"><div class="skl" style="width:40%"></div><div class="skl"></div><div class="skl" style="width:75%"></div><p class="ref">กำลังเชื่อมต่อข้อมูลทีม…</p></div>`;if(ONL.ready)watchCur();return}
+ m.innerHTML=(S.view=="projects"?mgBanner():crumb())+(S.view=="projects"?vProjects():({dash:vDash,script:vScript,props:()=>vList("props"),sets:()=>S.sv?vBoard():vList("sets"),costumes:()=>vList("costumes"),chars:vChars,settings:vSettings}[S.view])());
+ if(["props","sets","costumes"].includes(S.view))renderList();
+ if(ONL.on)watchCur();
+}
+function vProjects(){
+ return `<div class="bar"><div><h1>โปรเจกต์</h1><p class="sub" style="margin:0">ข้อมูลของแต่ละโปรเจกต์แยกจากกันทั้งหมด ลากการ์ดเพื่อจัดลำดับได้</p></div><span class="sp"></span><label class="b g">นำเข้า JSON<input type="file" id="imp" accept=".json,application/json" hidden></label><button class="b" data-a="newProj">+ สร้างโปรเจกต์</button></div>`+
+ (S.projects.length?`<div class="grid">${S.projects.map(p=>`<div class="card h" ${dg("projects",p.id)} data-a="open" data-id="${p.id}"><div class="cv" style="${p.cover?`background-image:url(${p.cover})`:""}"><span class="pill" style="background:#fff9;color:#000">${esc(p.type)}</span></div><div class="cb"><h2>${esc(p.name)}</h2><p>${cnOf(p,"scenes")} ฉาก · ${cnOf(p,"props")} พร็อพ · ${cnOf(p,"chars")} ตัวละคร</p></div></div>`).join("")}</div>`:`<div class="em"><div style="font-size:38px">🎬</div><p>ยังไม่มีโปรเจกต์ เริ่มจากสร้างโปรเจกต์แรก แล้วอัปโหลดบทให้ระบบช่วยแยกพร็อพและฉาก</p><button class="b" data-a="newProj">+ สร้างโปรเจกต์</button></div>`);
+}
+function vDash(){const p=P(),h=p.props.filter(x=>x.status=="have").length;
+ return `<h1>${esc(p.name)}</h1><p class="sub">${esc(p.type)}${p.director?" · ผู้กำกับ "+esc(p.director):""}</p>
+ <p>${esc(p.desc)||""}</p>${steps(p)}${dashProg(p)}<div class="bar" style="margin-top:20px"><button class="b" data-a="xlsx">ส่งออก Excel (.xlsx)</button><button class="b g" data-a="export">ส่งออก JSON</button></div><div class="grid" style="margin-top:16px">
+ ${[["script","ฉากในบท",p.scenes.length],["script","รอตรวจสอบ",p.pending.length],["props","Props (หาแล้ว/ทั้งหมด)",h+"/"+p.props.length],["sets","Set/Scene",p.sets.length],["chars","ตัวละคร",p.chars.length]].map(c=>`<div class="card h cb" data-a="nav" data-v="${c[0]}"><div class="sub" style="margin:0">${c[1]}</div><h1 style="margin:6px 0 0">${c[2]}</h1></div>`).join("")}</div>
+ ${p.team?`<h2 style="margin:24px 0 6px">ทีมงาน</h2><p>${esc(p.team).replace(/\n/g,"<br>")}</p>`:""}`}
+function vList(k){
+ return `<div class="bar"><h1 style="margin:0">${{props:"Props",sets:"Set/Scene",costumes:"Costume"}[k]}</h1><span class="sp"></span><input id="q" placeholder="ค้นหา..." value="${esc(S.q)}">
+ ${k!="sets"?`<select id="so">${(k=="props"?SORTS:SORTSC).map(s=>`<option value="${s[0]}" ${(k=="props"?S.sort:S.sortC)==s[0]?"selected":""}>${s[1]}</option>`).join("")}</select><select id="sf2">${STF.map(s=>`<option value="${s[0]}" ${(k=="props"?S.stf:S.stfC)==s[0]?"selected":""}>${s[1]}</option>`).join("")}</select><button class="b g" data-a="grid">${S.grid?"มุมมองตาราง":"มุมมองแกลเลอรี"}</button>`:""}<button class="b" data-a="add" data-k="${k}">+ เพิ่ม${CFG[k].one}</button></div><p class="ref">${k=="sets"?"Set เรียงตามเลขฉาก กดการ์ดเพื่อเปิดกระดาน Mood":"ลากที่ไอคอน ☰ หรือการ์ดเพื่อแทรกตำแหน่ง"}${k!="sets"?" (ใช้ได้เมื่อเรียงแบบค่าเริ่มต้นและไม่ได้ค้นหา)":""}</p><div id="lst"></div>`}
+const img0=it=>it.imgs&&it.imgs[0]?`<img class="th" src="${it.imgs[0]}" data-a="zoom" data-src="${it.imgs[0]}">`:`<div class="th" style="display:flex;align-items:center;justify-content:center;color:var(--tx2)">ไม่มีรูป</div>`;
+const acts=(k,id)=>`<div class="acts"><button class="b g s" data-a="edit" data-k="${k}" data-id="${id}">แก้ไข</button> <button class="b r s" data-a="del" data-k="${k}" data-id="${id}" title="ลบ">${TR}</button></div>`;
+function renderList(){
+ const p=P(),k=S.view,q=S.q.toLowerCase(),L=$("#lst");if(!L)return;if(k=="sets")return setList(L,q);
+ let items=p[k].filter(i=>JSON.stringify(Object.values(i).filter(v=>typeof v=="string")).toLowerCase().includes(q));
+ const sc=i=>(i.scenes||[]).length,qt=i=>i.qty||1;
+ if(k=="props"){const fs=i=>{const x=(i.scenes||[]).map(s=>p.scenes.findIndex(y=>y.id==s)).filter(n=>n>=0);return x.length?Math.min(...x):1e9};const f={scene:(a,b)=>fs(a)-fs(b),qty:(a,b)=>qt(b)-qt(a),qtyl:(a,b)=>qt(a)-qt(b),star:(a,b)=>(b.star?1:0)-(a.star?1:0),abc:(a,b)=>a.name.localeCompare(b.name,"th")}[S.sort];if(f)items=[...items].sort(f);if(S.stf)items=[...items].sort((a,b)=>((b.status||"none")==S.stf)-((a.status||"none")==S.stf))}
+ if(k=="costumes"){const fs=i=>{const x=cl(p,i).l;const ix=x?x.scenes.map(s=>p.scenes.findIndex(y=>y.id==s)).filter(n=>n>=0):[];return ix.length?Math.min(...ix):1e9};
+  items=p.costumes.filter(i=>(Object.values(i).filter(v=>typeof v=="string").join(" ")+" "+((cl(p,i).c||{}).name||"")+" "+((cl(p,i).l||{}).name||"")).toLowerCase().includes(q));
+  const f={scene:(a,b)=>fs(a)-fs(b),char:(a,b)=>p.chars.findIndex(x=>x.id==a.charId)-p.chars.findIndex(x=>x.id==b.charId),star:(a,b)=>(b.star?1:0)-(a.star?1:0),abc:(a,b)=>a.name.localeCompare(b.name,"th")}[S.sortC];if(f)items=[...items].sort(f);if(S.stfC)items=[...items].sort((a,b)=>((b.status||"none")==S.stfC)-((a.status||"none")==S.stfC))}
+ if(!items.length){L.innerHTML=`<div class="em">${p[k].length?"ไม่พบรายการที่ค้นหา":`<div style="font-size:34px">📦</div><p>ยังไม่มีรายการ</p><div class="bar" style="justify-content:center;margin:8px 0 0"><button class="b" data-a="add" data-k="${k}">+ เพิ่มเอง</button><button class="b g" data-a="nav" data-v="script">ไปวิเคราะห์บท</button></div>`}</div>`;return}
+ if(k=="costumes")return costList(items,L);
+ if(k=="props"&&!S.grid)L.innerHTML=`<div class="ov"><table><tr><th></th><th></th><th></th><th>ชื่อ</th><th>สถานะ</th><th>จำนวน</th><th>ฉาก</th><th>หมายเหตุ</th><th></th></tr>${items.map(i=>`<tr ${dg(k,i.id)}><td class="hd">☰</td><td>${star(k,i)}</td><td style="width:56px">${i.imgs[0]?`<img src="${i.imgs[0]}" style="width:44px;height:44px;border-radius:10px;object-fit:cover">`:""}</td><td><b>${esc(i.name)}</b><div class="ref">${esc(i.desc)}</div></td><td>${stPill(k,i)}</td><td>${qt(i)}</td><td>${sceneRefs(p,i.scenes)}</td><td>${esc(i.note)}</td><td style="white-space:nowrap">${acts(k,i.id)}</td></tr>`).join("")}</table></div>`;
+ else L.innerHTML=`<div class="grid">${items.map(i=>`<div class="card" ${dg(k,i.id)}>${img0(i)}<div class="strip">${i.imgs.slice(1).map(s=>`<img src="${s}" data-a="zoom" data-src="${s}">`).join("")}</div><div class="cb" style="padding-top:4px"><b>${esc(i.name)}</b>${k=="props"?` ${star(k,i)}<span class="pill">x${qt(i)}</span>${stPill(k,i)}`:""}<div>${sceneRefs(p,i.scenes)}${(i.props||[]).map(x=>p.props.find(y=>y.id==x)).filter(Boolean).map(y=>`<span class="pill o">${esc(y.name)}</span>`).join("")}</div><p>${esc(i.desc)}</p><div style="margin-top:8px">${acts(k,i.id)}</div></div></div>`).join("")}</div>`;
+}
+/* ---------- characters ---------- */
+const cl=(p,i)=>{const c=p.chars.find(x=>x.id==i.charId);return{c,l:c&&c.looks.find(x=>x.id==i.lookId)}};
+function costList(items,L){const p=P();
+ if(!S.grid)L.innerHTML=`<div class="ov"><table><tr><th></th><th></th><th></th><th>ชื่อ</th><th>ตัวละคร · ลุค</th><th>หมวด</th><th>สถานะ</th><th>ฉาก</th><th>หมายเหตุ</th><th></th></tr>${items.map(i=>{const{c,l}=cl(p,i);return `<tr ${dg("costumes",i.id)}><td class="hd">☰</td><td>${star("costumes",i)}</td><td style="width:56px">${i.imgs[0]?`<img src="${i.imgs[0]}" style="width:44px;height:44px;border-radius:10px;object-fit:cover">`:""}</td><td><b>${esc(i.name)}</b><div class="ref">${esc(i.desc)}</div></td><td>${c?`<span class="pill a lnk" data-a="oc" data-id="${c.id}">${esc(c.name)}</span>`:""}${l?`<span class="pill">${esc(l.name)}</span>`:""}</td><td>${i.cat}</td><td>${stPill("costumes",i)}</td><td>${sceneRefs(p,l?l.scenes:[])}</td><td>${esc(i.note)}</td><td style="white-space:nowrap">${acts("costumes",i.id)}</td></tr>`}).join("")}</table></div>`;
+ else L.innerHTML=`<div class="grid">${items.map(i=>{const{c,l}=cl(p,i);return `<div class="card" ${dg("costumes",i.id)}>${img0(i)}<div class="cb" style="padding-top:8px"><b>${esc(i.name)}</b> ${star("costumes",i)}${stPill("costumes",i)}<div>${c?`<span class="pill a">${esc(c.name)}</span>`:""}${l?`<span class="pill">${esc(l.name)}</span>`:""}<span class="pill">${i.cat}</span></div><div>${sceneRefs(p,l?l.scenes:[])}</div><p>${esc(i.desc)}</p><div style="margin-top:8px">${acts("costumes",i.id)}</div></div></div>`}).join("")}</div>`}
+function vChars(){const p=P(),c=p.chars.find(x=>x.id==S.ch);
+ if(!c)return `<div class="bar"><h1 style="margin:0">ตัวละคร</h1><span class="sp"></span><input id="q" placeholder="ค้นหา..." value="${esc(S.q)}"><button class="b" data-a="add" data-k="chars">+ เพิ่มตัวละคร</button></div><div id="cl2"></div>`+charCards();
+ const lk=c.looks.find(l=>l.id==S.lk)||c.looks[0];if(lk)S.lk=lk.id;
+ return `<div class="bar">${S.back?`<button class="b" data-a="bkset">← กลับไปหน้า Set</button>`:`<button class="b g" data-a="oc" data-id="">← ตัวละครทั้งหมด</button>`}<span class="sp"></span><button class="b g" data-a="edit" data-k="chars" data-id="${c.id}">แก้ไขตัวละคร</button><button class="b r" data-a="del" data-k="chars" data-id="${c.id}">ลบตัวละคร</button></div>
+ <div class="gm"><div class="card cb" style="text-align:center">${c.imgs[0]?`<img class="pimg" src="${c.imgs[0]}" data-a="zoom" data-src="${c.imgs[0]}">`:`<div class="av">${esc((c.name||"?")[0])}</div>`}<h2>${esc(c.name)} ${star("chars",c)}</h2><p>${esc(c.desc)}</p><div>${sceneRefs(p,c.scenes)}</div></div>
+ <div class="lc"><button class="b nl" data-a="newLook">+ ลุคใหม่</button>${c.looks.map(l=>`<div class="lkc ${l.id==(lk&&lk.id)?"on":""}" ${dg("looks",l.id)} data-a="lk" data-id="${l.id}"><b>${esc(l.name)}${l.day?` <span class="pill a">${esc(l.day)}</span>`:""}</b><span class="ref">${p.costumes.filter(x=>x.lookId==l.id).length} ชิ้น · ${l.scenes.length} ฉาก</span><button class="b g s" data-a="editLook" data-id="${l.id}">แก้ไข / ลบ</button></div>`).join("")}</div><div>
+ ${lk?`<h2 style="margin-bottom:6px">ลุค “${esc(lk.name)}”${lk.day?" · "+esc(lk.day):""} ใช้ในฉาก (กดเพื่อกำหนด)</h2><div class="bar">${p.scenes.length?p.scenes.map((s,i)=>`<button class="b s ${lk.scenes.includes(s.id)?"":"g"}" data-a="lsc" data-id="${s.id}">${s.num||i+1}</button>`).join(""):`<span class="ref">ยังไม่มีฉาก (เพิ่มในหน้าบท)</span>`}</div>
+ <div class="slots">${CATS.map((cat,n)=>`<div class="slot"><div class="sl"><span style="font-size:34px;display:block;line-height:1.2">${ICO[n]}</span>${cat}</div>${p.costumes.filter(x=>x.charId==c.id&&x.lookId==lk.id&&x.cat==cat).map(i=>`<div class="it" ${dg("costumes",i.id)} data-a="edit" data-k="costumes" data-id="${i.id}">${i.imgs[0]?`<img class="tile" src="${i.imgs[0]}">`:`<div class="tile">${ICO[n]}</div>`}<button class="x" data-a="del" data-k="costumes" data-id="${i.id}" title="ลบ">${TR}</button><div class="nm">${star("costumes",i)}${esc(i.name)}</div>${stPill("costumes",i)}</div>`).join("")}<button class="plus" data-a="addC" data-cat="${cat}" title="เพิ่ม"></button></div>`).join("")}</div>`:`<div class="em">กด “+ ลุคใหม่” เพื่อเริ่มจัดชุดให้ตัวละคร</div>`}</div></div>`}
+function charCards(){const p=P(),q=S.q.toLowerCase(),l=p.chars.filter(c=>c.name.toLowerCase().includes(q)).sort((a,b)=>(b.star?1:0)-(a.star?1:0));
+ return l.length?`<div class="grid" id="cg">${l.map(c=>`<div class="card h" ${dg("chars",c.id)} data-a="oc" data-id="${c.id}">${imgN(c)}${star("chars",c)}<div class="cb"><h2>${esc(c.name)}</h2><p>${c.looks.length} ลุค · ${p.costumes.filter(x=>x.charId==c.id).length} ชิ้น</p><div>${sceneRefs(p,c.scenes).slice(0,400)}</div></div></div>`).join("")}</div>`:`<div class="em"><div style="font-size:34px">🧑‍🎤</div><p>ยังไม่มีตัวละคร เพิ่มตัวละครแล้วสร้างลุคและชิ้นส่วนคอสตูม</p><button class="b" data-a="add" data-k="chars">+ เพิ่มตัวละคร</button></div>`}
+/* ---------- script ---------- */
+function sceneBar(s,i){const p=P(),o=S.open[s.id],has=a=>a.scenes.includes(s.id);
+ const ss=p.sets.filter(has),pm=new Map();[...p.props.filter(has),...ss.flatMap(x=>(x.props||[]).map(id=>p.props.find(y=>y.id==id)).filter(Boolean))].forEach(x=>pm.set(x.id,x));
+ const pr=[...pm.values()],ch=p.chars.filter(has),lk=p.chars.flatMap(c=>c.looks.filter(l=>l.scenes.includes(s.id)).map(l=>[c,l]));
+ return `<div class="card sc" ${dg("scenes",s.id)}><div class="sh" data-a="tg" data-id="${s.id}"><b>ฉาก ${esc(s.num||i+1)}</b><span class="ref" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.heading)||"(ยังไม่มีรายละเอียด กดเพื่อเพิ่ม)"}</span>${s.ie?`<span class="pill a">${esc(s.ie)}</span>`:""}${s.time?`<span class="pill ${tc(s.time)}">${esc(s.time)}</span>`:""}<span class="pill">${pr.length} พร็อพ</span><span class="pill">${ss.length} เซต</span><span class="pill">${ch.length} ตัวละคร</span><span>${o?"▾":"▸"}</span></div>
+ ${o?`<div class="cb" style="padding-top:0"><div class="ref" style="margin-bottom:6px">${esc(s.ie||"")} สถานที่: ${esc(s.loc||"—")} · ช่วงเวลา: ${esc(s.time||"—")}</div><pre class="ref">${esc(s.text.trim().slice(0,600))||"(ไม่มีเนื้อหา)"}</pre><div class="g2">
+ <div><h3>Set โดยรวม</h3>${ss.map(x=>`<span class="pill a">${esc(x.name)}</span>`).join("")||"—"}</div>
+ <div><h3>พร็อพโดยรวม</h3>${pr.map(x=>`<span class="pill ${pc(x)}">${esc(x.name)}</span>`).join("")||"—"}</div>
+ <div><h3>ตัวละคร</h3>${ch.map(x=>`<span class="pill a lnk" data-a="oc" data-id="${x.id}">${esc(x.name)}</span>`).join("")||"—"}</div>
+ <div><h3>คอสตูม (ลุคที่กำหนดในฉากนี้)</h3>${lk.map(([c,l])=>`<span class="pill" title="${esc(p.costumes.filter(x=>x.lookId==l.id).map(x=>x.name).join(", "))}">${esc(c.name)}: ${esc(l.name)}${l.day?" · "+esc(l.day):""}</span>`).join("")||"—"}</div></div>
+ <button class="b g s" data-a="editSc" data-id="${s.id}">แก้ไขฉาก</button> <button class="b r s" data-a="delSc" data-id="${s.id}">ลบฉาก</button></div>`:""}</div>`}
+function vScript(){const p=P();
+ return `<h1>บท / Script Breakdown</h1><p class="sub">อัปโหลด PDF, DOCX, TXT หรือวางข้อความ ระบบเสนอรายการแบบกฎคำสำคัญ ให้คุณตรวจสอบก่อนบันทึกเสมอ</p>
+ <div class="bar"><label class="b">อัปโหลดไฟล์บท<input type="file" id="sf" accept=".pdf,.docx,.txt,.md,.fountain" hidden></label><button class="b" data-a="analyze">วิเคราะห์บท</button><span class="ref">${p.scriptName?esc(p.scriptName):""}</span><span class="sp"></span><button class="b g" data-a="xlsx">ส่งออก Excel (.xlsx)</button></div>
+ ${S.busy?`<div class="card cb"><div class="skl" style="width:35%"></div><div class="skl"></div><div class="skl" style="width:85%"></div><div class="skl" style="width:60%"></div></div>`:""}<details ${p.scenes.length?"":"open"}><summary class="b g s" style="list-style:none;display:inline-block;margin-bottom:10px">ข้อความบท</summary><textarea id="st" style="min-height:200px" placeholder="วางบทที่นี่ เช่น 1 INT. ห้องนอน - กลางคืน หรือ 2 ภายนอก. ถนน - เช้า">${esc(p.scriptText)}</textarea></details>
+ ${p.pending.length?`<div class="bar" style="margin-top:14px"><h2>รอตรวจสอบ (${p.pending.length})</h2><span class="sp"></span><button class="b g s" data-a="acceptAll">ยืนยันทั้งหมดตามที่เสนอ</button></div><div class="ov"><table><tr><th>รายการ</th><th>จัดเป็น</th><th>ฉาก / อ้างอิงจากบท</th><th></th></tr>${p.pending.map(i=>`<tr><td><b>${esc(i.name)}</b></td><td><select data-a="kind" data-id="${i.id}">${[["props","Props"]].map(o=>`<option value="${o[0]}" ${i.kind==o[0]?"selected":""}>${o[1]}</option>`).join("")}</select></td><td>${sceneRefs(p,i.scenes)}<div class="ref">${esc(i.ref)}</div></td><td style="white-space:nowrap"><button class="b s" data-a="accept" data-id="${i.id}">ยืนยัน</button> <button class="b r s" data-a="reject" data-id="${i.id}">ปฏิเสธ</button></td></tr>`).join("")}</table></div>`:""}
+ <div class="bar" style="margin-top:22px"><h2>ฉากทั้งหมด (${p.scenes.length})</h2><span class="sp"></span><button class="b g s" data-a="expand">${p.scenes.every(s=>S.open[s.id])&&p.scenes.length?"ยุบทั้งหมด":"ขยายทั้งหมด"}</button><button class="b s" data-a="addSc">+ เพิ่มฉาก</button></div>
+ ${p.scenes.length?p.scenes.map(sceneBar).join(""):`<div class="em">ยังไม่มีฉาก วิเคราะห์บทหรือเพิ่มเอง</div>`}`}
+function vSettings(){const p=P();
+ return `<h1>ตั้งค่าโปรเจกต์</h1><p class="sub">แก้ไขข้อมูลโปรเจกต์</p><div style="max-width:560px">${projForm(p)}
+ <div class="bar"><button class="b" data-a="saveProj">บันทึก</button><button class="b" data-a="xlsx">ส่งออก Excel (.xlsx)</button><button class="b g" data-a="export">ส่งออกโปรเจกต์ (JSON)</button><label class="b g">นำเข้า JSON เป็นโปรเจกต์ใหม่<input type="file" id="imp" accept=".json,application/json" hidden></label><span class="sp"></span><button class="b r" data-a="delProj">ลบโปรเจกต์</button></div></div>`}
+function projForm(p){p=p||{};
+ return `<div class="f"><label>ชื่อโปรเจกต์</label><input id="pn" value="${esc(p.name)}"></div><div class="f"><label>ประเภทงาน</label><select id="pt">${TYPES.map(t=>`<option ${p.type==t?"selected":""}>${t}</option>`).join("")}</select></div>
+ <div class="f"><label>รายละเอียด</label><textarea id="pd">${esc(p.desc)}</textarea></div><div class="f"><label>ผู้กำกับ</label><input id="pr" value="${esc(p.director)}"></div><div class="f"><label>สมาชิกทีม</label><textarea id="pm">${esc(p.team)}</textarea></div>
+ <div class="f"><label>ภาพปก</label><input type="file" accept="image/*" id="pc"></div>`}
+
+/* ---------- modal & forms ---------- */
+function modal(h){$("#mb").innerHTML=h;$("#md").classList.add("o")}
+function closeM(){$("#md").classList.remove("o");draft=null}
+function cfm(msg,fn){cb=fn;modal(`<h2>${msg}</h2><div class="bar" style="justify-content:flex-end;margin:16px 0 0"><button class="b g" data-a="closeM">ยกเลิก</button><button class="b r" data-a="yes">ยืนยัน</button></div>`)}
+function openForm(k,id,pre){const p=P(),c=CFG[k];
+ draft=id?JSON.parse(JSON.stringify(p[k].find(x=>x.id==id))):{id:uid(),imgs:[],scenes:[],props:[],qty:1,cat:"Other",status:"none",borrower:"",...(k=="chars"?{looks:[]}:{}),...(k=="sets"?{board:[]}:{}),...pre};form=k;
+ modal(`<h2 style="margin-bottom:14px">${id?"แก้ไข":"เพิ่ม"}${c.one}</h2>`+c.f.map(f=>{const[n,l,t]=f,v=draft[n];let h="";
+  if(t=="text"||t=="number")h=`<input name="${n}" type="${t}" value="${esc(v)}">`;
+  else if(t=="area")h=`<textarea name="${n}">${esc(v)}</textarea>`;
+  else if(t=="cat")h=`<select name="${n}">${CATS.map(x=>`<option ${v==x?"selected":""}>${x}</option>`).join("")}</select>`;
+  else if(t=="status")h=`<div style="display:flex;gap:8px"><select name="status">${ST.map(s=>`<option value="${s[0]}" ${(v||"none")==s[0]?"selected":""}>${s[1]}</option>`).join("")}</select><input name="borrower" placeholder="ชื่อผู้ให้ยืม (ถ้าสถานะยืม)" value="${esc(draft.borrower)}"></div>`;
+  else if(t=="cl")h=p.chars.length?`<div style="display:flex;gap:8px"><select name="charId">${p.chars.map(c=>`<option value="${c.id}" ${c.id==draft.charId?"selected":""}>${esc(c.name)}</option>`).join("")}</select><select name="lookId"></select></div>`:`<span class="ref">เพิ่มตัวละครก่อน</span>`;
+  else if(t=="sc1")h=`<select name="sc1"><option value="">— ไม่ผูกกับฉาก —</option>${p.scenes.map((s,i)=>`<option value="${s.id}" ${(draft.scenes||[])[0]==s.id?"selected":""}>ฉาก ${esc(s.num||i+1)} ${esc(s.heading)}</option>`).join("")}</select>`;
+  else if(t=="scenes")h=p.scenes.length?`<div class="ck">${p.scenes.map((s,i)=>`<label><input type="checkbox" name="${n}" value="${s.id}" ${(v||[]).includes(s.id)?"checked":""}>ฉาก ${esc(s.num||i+1)}</label>`).join("")}</div>`:`<span class="ref">ยังไม่มีฉาก (อัปโหลดบทก่อน)</span>`;
+  else if(t=="props")h=p.props.length?`<div class="ck">${p.props.map(s=>`<label><input type="checkbox" name="${n}" value="${s.id}" ${(v||[]).includes(s.id)?"checked":""}>${esc(s.name)}</label>`).join("")}</div>`:`<span class="ref">ยังไม่มีพร็อพ</span>`;
+  else h=`<input type="file" accept="image/*" multiple id="fi"><div class="th2" id="thm"></div>`;
+  return `<div class="f"><label>${l}</label>${h}</div>`}).join("")+`<div class="bar" style="justify-content:flex-end"><button class="b g" data-a="closeM">ยกเลิก</button><button class="b" data-a="saveForm">บันทึก</button></div>`);
+ thumbs()}
+function fillLooks(force){const c=$("#mb [name=charId]"),l=$("#mb [name=lookId]");if(!c||!l||(l.options.length&&!force))return;const ch=P().chars.find(x=>x.id==c.value);l.innerHTML=ch&&ch.looks.length?ch.looks.map(x=>`<option value="${x.id}" ${x.id==draft.lookId?"selected":""}>${esc(x.name)}</option>`).join(""):`<option value="">ลุคใหม่ (สร้างอัตโนมัติ)</option>`}
+function thumbs(){fillLooks();const t=$("#thm");if(t)t.innerHTML=draft.imgs.map((s,i)=>`<div><img src="${s}"><button data-a="rmImg" data-i="${i}">×</button></div>`).join("")}
+function resize(file,max=900){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.78))};im.onerror=()=>res(null);im.src=r.result};r.readAsDataURL(file)})}
+function saveForm(){const p=P(),k=form,o=draft;
+ CFG[k].f.forEach(([n,,t])=>{if(t=="imgs")return;
+  if(t=="scenes"||t=="props")o[n]=[...document.querySelectorAll(`#mb [name=${n}]:checked`)].map(e=>e.value);
+  else if(t=="status"){o.status=$("#mb [name=status]").value;o.borrower=o.status=="borrowed"?$("#mb [name=borrower]").value.trim():""}
+  else if(t=="sc1"){const e=$("#mb [name=sc1]");o.scenes=e&&e.value?[e.value]:[]}
+  else if(t=="cl"){const cs=$("#mb [name=charId]");if(!cs)return;const ch=p.chars.find(x=>x.id==cs.value);o.charId=ch.id;let lid=$("#mb [name=lookId]").value;if(!lid){const l={id:uid(),name:"ลุค 1",scenes:[]};ch.looks.push(l);lid=l.id}o.lookId=lid}
+  else{const e=document.querySelector(`#mb [name=${n}]`);o[n]=t=="number"?Math.max(1,+e.value||1):e.value.trim()}});
+ if(!o.name){toast("กรุณากรอกชื่อ");return}
+ if(k=="costumes"&&!o.charId){toast("เพิ่มตัวละครก่อน");return}
+ const i=p[k].findIndex(x=>x.id==o.id);i<0?p[k].push(o):p[k][i]=o;save();closeM();render()}
+function unlink(p,id){[...p.props,...p.sets,...p.chars].forEach(x=>x.scenes=(x.scenes||[]).filter(s=>s!=id));p.chars.forEach(c=>c.looks.forEach(l=>l.scenes=l.scenes.filter(s=>s!=id)))}
+
+/* ---------- script analysis (rule-based) ---------- */
+const HEAD=/^\s*(?:(\d+[A-Za-z]?)\s*[.\-:)]?\s*)?(INT\.?\/EXT\.?|EXT\.?\/INT\.?|INT\.?|EXT\.?|ภายใน\.?|ภายนอก\.?|ฉากที่?\s*\d+)(?![A-Za-z])/i;
+const TT="พระอาทิตย์ตกดิน|อาทิตย์ตกดิน|พระอาทิตย์ตก|พระอาทิตย์ขึ้น|อาทิตย์ขึ้น|ตกดิน|รุ่งเช้า|รุ่งสาง|เช้ามืด|เที่ยงคืน|กลางวัน|กลางคืน|พลบค่ำ|เที่ยง|บ่าย|เย็น|เช้า|ค่ำ|ดึก",TE="SUNSET|SUNRISE|TWILIGHT|MIDNIGHT|AFTERNOON|EVENING|MORNING|CONTINUOUS|LATER|NIGHT|DAWN|DUSK|NOON|DAY";
+function isHead(l){const m=l.match(HEAD);if(!m)return null;if(!m[1]&&/^(ภายใน|ภายนอก)/.test(m[2])){const nx=l.slice(m[0].length)[0];if(nx&&!/[ .–—:,-]/.test(nx))return null}return m}
+function parseHead(h){const m=h.match(HEAD);if(!m)return null;const num=m[1]||(m[2].match(/[0-9]+/)||[])[0]||"",kw=m[2].toUpperCase(),i=/INT|ภายใน/.test(kw),e=/EXT|ภายนอก/.test(kw),ie=i&&e?"INT/EXT":i?"INT":e?"EXT":"";
+ const rest=h.slice(m[0].length).replace(/^[ .–—:,)-]+/,"").replace(/ +[0-9]+[A-Za-z]? *$/,"").trim(),sep="[ .–—:,)-]*$",lead="(?:^|[ .–—:,(/-])("+TT+"|"+TE+")(?![A-Za-z])";let time="",loc=rest;
+ const t=rest.match(new RegExp(lead+sep,"i"))||rest.match(new RegExp(lead,"i"))||rest.match(new RegExp("("+TT+")"+sep));
+ if(t){time=t[1];loc=rest.slice(0,t.index)}
+ loc=loc.replace(/[ .–—:,(-]+$/,"").trim();return{num,ie,loc,time}}
+const tc=t=>/กลางคืน|ดึก|เที่ยงคืน|NIGHT|MIDNIGHT|มืด/i.test(t||"")?"n":"w";
+const sInfo=(p,x)=>{const s=p.scenes.find(y=>x.scenes.includes(y.id));return s?(s.ie?`<span class="pill a">${esc(s.ie)}</span>`:"")+(s.time?`<span class="pill ${tc(s.time)}">${esc(s.time)}</span>`:""):""};
+const PROPS="กระเป๋า,โทรศัพท์,มือถือ,โคมไฟ,โต๊ะ,เก้าอี้,แก้วน้ำ,แก้ว,หนังสือ,นาฬิกา,กุญแจ,จดหมาย,กล้อง,แล็ปท็อป,คอมพิวเตอร์,ร่ม,รูปถ่าย,กรอบรูป,เตียง,โซฟา,กระจก,ขวด,จาน,ถ้วย,สมุด,ปากกา,ดอกไม้,เทียน,ตุ๊กตา,พัดลม,ทีวี,วิทยุ,เข็มขัด,แว่นตา,phone,bag,lamp,table,chair,cup,glass,book,watch,key,letter,camera,laptop,umbrella,photo,mirror,bottle,candle,pen,notebook".split(",");
+function parseScenes(t){const sc=[];let cur=null;
+ t.split(/\r?\n/).forEach(l=>{const m=isHead(l);if(m&&l.trim().length<100){const pi=parseHead(l.trim());cur={id:uid(),heading:l.trim(),num:pi.num,ie:pi.ie,loc:pi.loc,time:pi.time,text:""};sc.push(cur)}else{if(cur)cur.text+=l+"\n"}});
+ return sc.filter(s=>s.text.trim()||HEAD.test(s.heading))}
+function findChars(sc){const cnt={};
+ sc.forEach(s=>{const a=s.text.split(/\r?\n/);a.forEach((l,i)=>{
+  let m=l.match(/^\s*([^\s:：()\[\]]{1,20}(?:\s[^\s:：()\[\]]{1,14})?)\s*(?:\([^)]*\))?\s*[:：]\s*\S/);
+  if(!m){const t=l.trim();if(/^[A-Z][A-Z0-9 .'\-]{1,24}$/.test(t)&&(a[i+1]||"").trim()&&!HEAD.test(t))m=[0,t]}
+  if(m){const n=m[1].trim();if(/^\d+$/.test(n)||HEAD.test(n))return;const c=cnt[n]=cnt[n]||{ids:new Set(),n:0};c.ids.add(s.id);c.n++}})});
+ return Object.entries(cnt).filter(([n,c])=>c.n>=2)}
+function analyze(){const p=P();p.scriptText=$("#st")?$("#st").value:p.scriptText;
+ if(!p.scriptText.trim()){toast("ยังไม่มีบท");return}
+ {const old=p.scenes;p.scenes=fixScenes(parseScenes(p.scriptText),old)}
+ if(!p.scenes.length)p.scenes=[{id:uid(),heading:"ทั้งบท",num:"1",text:p.scriptText}];
+ syncSets(p);{const ok=new Set(p.scenes.map(s=>s.id));[...p.props,...p.sets,...p.chars].forEach(x=>x.scenes=(x.scenes||[]).filter(i=>ok.has(i)));p.chars.forEach(c=>c.looks.forEach(l=>l.scenes=l.scenes.filter(i=>ok.has(i))))}
+ const found={},add=(kind,name,sid,ref)=>{const key=kind+name.toLowerCase();(found[key]=found[key]||{id:uid(),kind,name,scenes:[],ref}).scenes.push(sid)};
+ p.scenes.forEach(s=>{const low=s.text.toLowerCase();
+  const loc=s.heading.replace(HEAD,"").replace(/^[\s.\-–:]+/,"").split(/\s[-–—]\s/)[0].trim();
+  
+  PROPS.forEach(w=>{const i=low.indexOf(w.toLowerCase());if(i>=0)add("props",w,s.id,"…"+s.text.slice(Math.max(0,i-25),i+35).replace(/\s+/g," ")+"…")})});
+ 
+ const have=new Set(["props","sets","chars"].flatMap(k=>p[k].map(x=>k+x.name.toLowerCase())));
+ p.pending=Object.values(found).filter(f=>!have.has(f.kind+f.name.toLowerCase()));
+ save();render();toast(`พบ ${p.scenes.length} ฉาก และ ${p.pending.length} รายการรอตรวจสอบ`)}
+function accept(id){const p=P(),i=p.pending.findIndex(x=>x.id==id);if(i<0)return;const x=p.pending.splice(i,1)[0];
+ const base={id:uid(),imgs:[],scenes:x.scenes,desc:"",note:"อ้างอิงจากบท: "+x.ref,props:[]};
+ if(x.kind=="props")p.props.push({...base,name:x.name,qty:1,status:"none"});
+ else if(x.kind=="sets")p.sets.push({...base,name:x.name});
+ else p.chars.push({...base,name:x.name,note:"",looks:[]})}
+async function readScript(f){const p=P(),n=f.name.toLowerCase();let t="";S.busy=true;render();
+ try{
+  if(/\.(txt|md|fountain)$/.test(n))t=await f.text();
+  else if(n.endsWith(".docx")){if(!window.mammoth)throw 0;t=(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value}
+  else if(n.endsWith(".pdf")){if(!window.pdfjsLib)throw 0;pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+   const d=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;
+   for(let i=1;i<=d.numPages;i++){const c=await(await d.getPage(i)).getTextContent();let y=null;c.items.forEach(it=>{const yy=it.transform[5];t+=(y!==null&&Math.abs(yy-y)>3?"\n":" ")+it.str;y=yy});t+="\n"}}
+  else{S.busy=false;render();toast("ไม่รองรับไฟล์นี้ ใช้ PDF, DOCX, TXT หรือวางข้อความ");return}
+  if(!t.trim())throw 0;
+  p.scriptText=t;p.scriptName=f.name;S.busy=false;save();render();toast("อ่านไฟล์แล้ว กด “วิเคราะห์บท” ได้เลย")
+ }catch(e){S.busy=false;render();toast("อ่านไฟล์ไม่สำเร็จ (อาจเป็น PDF สแกนหรือโหลดตัวอ่านไม่ได้) ลองวางข้อความลงช่องแทน")}}
+function openScene(id){const s=id?P().scenes.find(x=>x.id==id):null;sd=id||null;
+ modal(`<h2 style="margin-bottom:14px">${id?"แก้ไข":"เพิ่ม"}ฉาก</h2><div class="f"><label>เลขฉาก</label><input id="sn" value="${esc(s?s.num:Math.max(0,...P().scenes.map(x=>parseInt(x.num)||0))+1)}"></div><div class="f"><label>หัวฉาก (เช่น INT. ห้องนอน - กลางคืน)</label><input id="sg" value="${esc(s&&s.heading)}"></div><div class="f"><label>เนื้อหาฉาก</label><textarea id="sx" style="min-height:140px">${esc(s&&s.text)}</textarea></div><div class="bar" style="justify-content:flex-end"><button class="b g" data-a="closeM">ยกเลิก</button><button class="b" data-a="svSc">บันทึก</button></div>`)}
+function openLook(id){const c=P().chars.find(x=>x.id==S.ch),l=id&&c.looks.find(x=>x.id==id),cur=l?l.name:"",other=!!l&&!LOOKS.includes(l.name);ld=id||null;
+ modal(`<h2 style="margin-bottom:14px">${id?"แก้ไขลุค":"ลุคใหม่"}</h2><div class="f"><label>เลือกประเภทลุค</label><div class="ck" style="gap:8px">${LOOKS.map(n=>`<label><input type="radio" name="lp" value="${n}" ${cur==n?"checked":""}>${n}</label>`).join("")}<label><input type="radio" name="lp" value="__o" ${other?"checked":""}>อื่น ๆ</label></div></div><div class="f"><label>ถ้าเลือก “อื่น ๆ” เขียนชื่อลุคเอง</label><input id="ln" value="${esc(other?l.name:"")}" placeholder="เช่น ชุดอยู่บ้านวันฝนตก"></div><div class="f"><label>DAY (ใส่เองได้ เช่น DAY 1, DAY 2)</label><input id="ld" value="${esc(l&&l.day)}" placeholder="เช่น DAY 1"></div><div class="bar" style="justify-content:flex-end">${id?`<button class="b r" data-a="dlLook">ลบลุค</button>`:""}<button class="b g" data-a="closeM">ยกเลิก</button><button class="b" data-a="svLook">บันทึก</button></div>`)}
+
+/* ---------- events ---------- */
+document.addEventListener("click",async e=>{const t=e.target.closest("[data-a]");if(!t){if(e.target.id=="md")closeM();return}
+ const a=t.dataset.a,id=t.dataset.id,k=t.dataset.k,p=P();
+ if(t.tagName=="SELECT")return;
+ if(a=="nav"){S.view=t.dataset.v;S.q="";S.ch=null;S.sv=null;S.back=null}
+ else if(a=="collapse")return $("#app").classList.toggle("c");
+ else if(a=="theme"){S.theme=S.theme=="dark"?"light":"dark";applyTheme()}
+ else if(a=="ob"){S.sv=id}
+ else if(a=="bk"){S.sv=null}
+ else if(a=="bdel"){snap();toast("ลบแล้ว",1);const st=curSet();st.board=st.board.filter(x=>x.id!=id)}
+ else if(a=="undo"){if(undoS){S.projects=JSON.parse(undoS);undoS=null;if(!S.projects.some(x=>x.id==S.cur)){S.cur=null;S.view="projects"}$("#ts").style.display="none"}}
+ else if(a=="bz"){setZoom(bz()*(+t.dataset.d>0?1.2:1/1.2));return}
+ else if(a=="bzf"){fitZoom();return}
+ else if(a=="barr"){snap();autoArrange();toast("จัดเรียงแล้ว",1)}
+ else if(a=="gs"){S.view="script";S.open[id]=true}
+ else if(a=="bchar"){pb=null;modal(`<h2 style="margin-bottom:12px">เลือกตัวละครที่จะวางบนกระดาน</h2>${p.chars.length?`<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr))">${p.chars.map(c=>`<div class="card h" data-a="bcpick" data-id="${c.id}">${imgN(c)}<div class="cb" style="padding:8px"><b style="font-size:15px">${esc(c.name)}</b></div></div>`).join("")}</div>`:`<div class="em">ยังไม่มีตัวละคร เพิ่มในแถบตัวละครก่อน</div>`}<div class="bar" style="justify-content:flex-end;margin:14px 0 0"><button class="b g" data-a="closeM">ปิด</button></div>`);return}
+ else if(a=="bcpick"){pickLook(id);return}
+ else if(a=="blook"){const b=curSet().board.find(x=>x.id==id);if(b){pb=id;pickLook(b.charId)}return}
+ else if(a=="bcadd"){const st=curSet(),lid=t.dataset.lk||"";if(pb){const b=st.board.find(x=>x.id==pb);if(b)b.lookId=lid;pb=null}else{const n=st.board.length;st.board.push({id:uid(),t:"char",charId:id,lookId:lid,x:60+(n*36)%420,y:60+(n*36)%280,w:180,h:230,z:n+1})}closeM()}
+ else if(a=="bexport"){modal(`<h2 style="margin-bottom:6px">Export ภาพรวมของฉากนี้</h2><p class="ref" style="margin-bottom:14px">ส่งออกรูปและตัวละครที่จัดวางบนกระดานเป็นภาพเดียว เลือกไฟล์ได้</p><div class="bar"><button class="b" data-a="bexp" data-f="png">ไฟล์ PNG</button><button class="b" data-a="bexp" data-f="pdf">ไฟล์ PDF</button><span class="sp"></span><button class="b g" data-a="closeM">ยกเลิก</button></div>`);return}
+ else if(a=="bexp"){closeM();exportBoard(t.dataset.f);return}
+ else if(a=="bkset"){const sv=S.back&&S.back.sv;S.back=null;S.ch=null;S.view="sets";S.sv=sv||null}
+ else if(a=="open"){S.cur=id;S.view="dash";S.q="";S.ch=null;S.sv=null;S.back=null}
+ else if(a=="grid")S.grid=!S.grid;
+ else if(a=="newProj"){modal(`<h2 style="margin-bottom:14px">สร้างโปรเจกต์</h2>${projForm()}<div class="bar" style="justify-content:flex-end"><button class="b g" data-a="closeM">ยกเลิก</button><button class="b" data-a="createProj">สร้าง</button></div>`);return}
+ else if(a=="createProj"){const n=$("#pn").value.trim();if(!n){toast("กรุณาตั้งชื่อโปรเจกต์");return}
+  const q={id:uid(),name:n,type:$("#pt").value,desc:$("#pd").value,director:$("#pr").value,team:$("#pm").value,cover:"",scriptText:"",scriptName:"",scenes:[],pending:[],props:[],sets:[],costumes:[],chars:[],loaded:true};
+  const f=$("#pc").files[0];if(f)q.cover=(await upImg(f,600))||"";S.projects.push(q);S.cur=q.id;S.view="dash";closeM()}
+ else if(a=="saveProj"){Object.assign(p,{name:$("#pn").value.trim()||p.name,type:$("#pt").value,desc:$("#pd").value,director:$("#pr").value,team:$("#pm").value});const f=$("#pc").files[0];if(f){const u=await upImg(f,600);if(u)p.cover=u}toast("บันทึกแล้ว")}
+ else if(a=="delProj"){cfm("ลบโปรเจกต์นี้และข้อมูลทั้งหมด?"+(ONL.on?" (ทุกคนในทีมจะไม่เห็นโปรเจกต์นี้อีก)":""),()=>{snap();S.projects=S.projects.filter(x=>x.id!=p.id);S.cur=null;S.view="projects";save();render();toast("ลบแล้ว",1)});return}
+ else if(a=="migrate"){migrateLocal();return}
+ else if(a=="export"){saveFile((p.name||"project")+".json",JSON.stringify(p,null,1));return}
+ else if(a=="xlsx"){exportXlsx();return}
+ else if(a=="add")return openForm(k);
+ else if(a=="addC")return openForm("costumes",null,{charId:S.ch,lookId:S.lk,cat:t.dataset.cat});
+ else if(a=="edit")return openForm(k,id);
+ else if(a=="del"){cfm("ลบรายการนี้?",()=>{snap();p[k]=p[k].filter(x=>x.id!=id);if(k=="chars"){p.costumes=p.costumes.filter(x=>x.charId!=id);S.ch=null}save();render();toast("ลบแล้ว",1)});return}
+ else if(a=="yes"){closeM();if(cb)cb();cb=null}
+ else if(a=="saveForm")return saveForm();
+ else if(a=="closeM")return closeM();
+ else if(a=="rmImg"){draft.imgs.splice(+t.dataset.i,1);return thumbs()}
+ else if(a=="zoom"){modal(`<img class="big" src="${t.dataset.src}">`);return}
+ else if(a=="star"){const it=arr(k).find(x=>x.id==id);it.star=!it.star}
+ else if(a=="stt"){const it=arr(k).find(x=>x.id==id);if(it.status=="borrowed")return openForm(k,id);it.status=it.status=="have"?"none":"have"}
+ else if(a=="oc"){S.ch=id||null;S.view="chars";S.lk=null;S.q="";S.back=null}
+ else if(a=="lk")S.lk=id;
+ else if(a=="newLook")return openLook();
+ else if(a=="editLook")return openLook(id);
+ else if(a=="svLook"){const c=p.chars.find(x=>x.id==S.ch),n=lookName();if(!n){toast("กรุณาเลือกหรือเขียนชื่อลุค");return}
+  const dy=($("#ld")?$("#ld").value.trim():"");if(ld){const l=c.looks.find(x=>x.id==ld);l.name=n;l.day=dy}else{const l={id:uid(),name:n,day:dy,scenes:[]};c.looks.push(l);S.lk=l.id}closeM()}
+ else if(a=="dlLook"){const c=p.chars.find(x=>x.id==S.ch),lid=ld;cfm("ลบลุคนี้และชิ้นส่วนทั้งหมดในลุค?",()=>{snap();c.looks=c.looks.filter(x=>x.id!=lid);p.costumes=p.costumes.filter(x=>x.lookId!=lid);S.lk=null;save();render();toast("ลบแล้ว",1)});return}
+ else if(a=="lsc"){const c=p.chars.find(x=>x.id==S.ch),l=c.looks.find(x=>x.id==S.lk);
+  if(l.scenes.includes(id))l.scenes=l.scenes.filter(x=>x!=id);else{l.scenes.push(id);if(!c.scenes.includes(id))c.scenes.push(id)}}
+ else if(a=="tg")S.open[id]=!S.open[id];
+ else if(a=="expand"){const all=p.scenes.every(s=>S.open[s.id]);p.scenes.forEach(s=>S.open[s.id]=!all)}
+ else if(a=="addSc")return openScene();
+ else if(a=="editSc")return openScene(id);
+ else if(a=="svSc"){const v={num:$("#sn").value.trim(),heading:$("#sg").value.trim(),text:$("#sx").value,man:true};{const pi=parseHead(v.heading)||{ie:"",loc:v.heading,time:""};v.ie=pi.ie;v.loc=pi.loc;v.time=pi.time}
+  if(sd)Object.assign(p.scenes.find(x=>x.id==sd),v);else p.scenes.push({id:uid(),...v});sortScenes(p);syncSets(p);closeM()}
+ else if(a=="delSc"){cfm("ลบฉากนี้ (รวม Set และกระดานของฉากนี้)?",()=>{snap();p.scenes=p.scenes.filter(x=>x.id!=id);p.sets=p.sets.filter(x=>!(x.scenes.length==1&&x.scenes[0]==id));unlink(p,id);save();render();toast("ลบแล้ว",1)});return}
+ else if(a=="analyze")return analyze();
+ else if(a=="accept")accept(id);
+ else if(a=="acceptAll")[...p.pending].forEach(x=>accept(x.id));
+ else if(a=="reject")p.pending=p.pending.filter(x=>x.id!=id);
+ save();render()});
+document.addEventListener("change",async e=>{const t=e.target;
+ if(t.dataset.a=="kind"){const x=P().pending.find(i=>i.id==t.dataset.id);x.kind=t.value;save()}
+ else if(t.id=="so"){S[S.view=="costumes"?"sortC":"sort"]=t.value;save();renderList()}
+ else if(t.name=="charId")fillLooks(true)
+ else if(t.id=="sf2"){S[S.view=="costumes"?"stfC":"stf"]=t.value;save();renderList()}
+ else if(t.id=="imp"&&t.files[0]){importJson(t.files[0]);t.value=""}
+ else if(t.id=="bimg"){await addBoardImgs(t.files);t.value=""}
+ else if(t.id=="fi"){for(const f of t.files){const d=await upImg(f);if(d)draft.imgs.push(d)}t.value="";thumbs()}
+ else if(t.id=="sf"&&t.files[0])readScript(t.files[0])});
+document.addEventListener("input",e=>{if(e.target.id=="q"){S.q=e.target.value;if(S.view=="chars"){const g=$("#cg")||$(".em");if(g)g.outerHTML=charCards()}else renderList()}
+ else if(e.target.id=="ln"){const r=$("#mb [name=lp][value=__o]");if(r)r.checked=true}
+ else if(e.target.id=="st"){P().scriptText=e.target.value;clearTimeout(save.t);save.t=setTimeout(save,500)}});
+function lookName(){const r=document.querySelector("#mb [name=lp]:checked"),o=$("#ln")?$("#ln").value.trim():"";return !r?o:r.value=="__o"?o:r.value}
+async function saveFile(name,data){try{const d=window.claude&&await claude.use("downloads");if(!d){toast("ดาวน์โหลดไม่ได้ในมุมมองนี้ ลองเปิดหน้าเว็บในแท็บใหม่");return}await d.save({filename:name,data});toast("บันทึกไฟล์แล้ว")}catch(e){if(!e||e.code!="declined")toast("บันทึกไฟล์ไม่สำเร็จ")}}
+async function importJson(f){try{const d=JSON.parse(await f.text()),L=Array.isArray(d.projects)?d.projects:[d];let n=0;const arr2=[];
+ L.forEach(p=>{if(!p||typeof p!="object"||!p.name)return;["scenes","pending","props","sets","costumes","chars"].forEach(k=>p[k]=Array.isArray(p[k])?p[k]:[]);p.id=uid();p.type=p.type||"อื่น ๆ";p.scriptText=p.scriptText||"";mig(p);arr2.push(p);n++});
+ if(!n)throw 0;for(const p of arr2){if(ONL.on)await urlify(p);S.projects.push(p)}S.cur=null;S.view="projects";save();render();toast("นำเข้า "+n+" โปรเจกต์แล้ว")}catch(e){toast("ไฟล์ไม่ถูกต้อง ต้องเป็นไฟล์ JSON ที่ส่งออกจากเว็บนี้")}}
+async function exportXlsx(){const p=P();
+ if(!window.ExcelJS){toast("โหลดตัวสร้างไฟล์ Excel ไม่สำเร็จ");return}
+ if(!p.scenes.length){toast("ยังไม่มีฉากให้ส่งออก");return}
+ toast("กำลังสร้างไฟล์ Excel...");
+ try{const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet("Breakdown",{views:[{showGridLines:false}]}),ids=new Map(),dm=new Map();
+ {const all=new Set();[...p.props,...p.chars,...p.costumes].forEach(x=>(x.imgs||[]).forEach(u=>all.add(u)));p.sets.forEach(s=>setImgs(s).forEach(u=>all.add(u)));await Promise.all([...all].map(async u=>{try{dm.set(u,await toData(u))}catch(e){}}))}
+ ws.columns=[26,30,26,16,16,34,20,20,20].map(width=>({width}));
+ const fl=a=>({type:"pattern",pattern:"solid",fgColor:{argb:a}}),bl={style:"thin",color:{argb:"FFD0D0D8"}},bd={top:bl,left:bl,bottom:bl,right:bl};let r=1;
+ const put=(v,o={})=>{const row=ws.getRow(r),n=o.bd?9:v.length;for(let i=0;i<n;i++){const c=row.getCell(i+1);c.value=v[i]==null?"":v[i];c.alignment={vertical:"top",wrapText:true};if(o.fill)c.fill=fl(o.fill);if(o.b)c.font={bold:true,size:o.sz||11,color:{argb:o.col||"FF1D1D1F"}};else if(o.col)c.font={color:{argb:o.col}};if(o.bd)c.border=bd}return row};
+ const merge=()=>ws.mergeCells(r,1,r,9),img=d=>{const b=dm.get(d);if(!b)return null;if(!ids.has(d))ids.set(d,wb.addImage({base64:b,extension:"jpeg"}));return ids.get(d)};
+ put([p.name+" · Art Department Breakdown"],{b:1,sz:16});merge();r++;
+ put(["ส่งออกเมื่อ "+new Date().toLocaleDateString("th-TH")+" · "+p.scenes.length+" ฉาก"],{col:"FF6E6E73"});merge();r+=2;
+ const sec=(title,heads,rows)=>{put([title],{b:1,fill:"FFE8F2FF",col:"FF0A60C0"});merge();r++;
+  if(!rows.length){put(["— ไม่มี —"],{col:"FF8E8E93"});merge();r++;return}
+  put(heads,{b:1,fill:"FFF2F2F7",bd:1});r++;
+  rows.forEach(x=>{const row=put(x.v,{bd:1}),im=(x.i||[]).slice(0,3);
+   im.forEach((d,j)=>{const id=img(d);if(id!=null)ws.addImage(id,{tl:{col:6+j+.08,row:r-1+.08},ext:{width:98,height:98}})});
+   if(im.length)row.height=78;
+   if(x.s)row.getCell(x.c+1).fill=fl({have:"FFD3F3E1",none:"FFFBD9DA",borrowed:"FFFBEBC2"}[x.s]);r++})};
+ const pn=(x)=>(x.props||[]).map(id=>(p.props.find(y=>y.id==id)||{}).name).filter(Boolean).join(", ");
+ p.scenes.forEach((s,n)=>{
+  const has=a=>(a.scenes||[]).includes(s.id),ss=p.sets.filter(has),pm=new Map();
+  [...p.props.filter(has),...ss.flatMap(x=>(x.props||[]).map(id=>p.props.find(y=>y.id==id)).filter(Boolean))].forEach(x=>pm.set(x.id,x));
+  const ch=p.chars.filter(has),lk=p.chars.flatMap(c=>c.looks.filter(l=>l.scenes.includes(s.id)).map(l=>[c,l]));
+  put(["ฉาก "+(s.num||n+1)+"   "+s.heading+((s.ie||s.time)?"   ["+[s.ie,s.time].filter(Boolean).join(" · ")+"]":"")],{b:1,fill:"FF0A84FF",col:"FFFFFFFF",sz:13});merge();r++;
+  const tx=s.text.trim().replace(/\s+/g," ").slice(0,280);if(tx){put([tx],{col:"FF6E6E73"});merge();ws.getRow(r).height=34;r++}
+  sec("SET",["ชื่อเซต","รายละเอียด","พร็อพที่เกี่ยวข้อง","","","หมายเหตุ","รูปอ้างอิง"],ss.map(x=>({v:[x.name,x.desc,pn(x),"","",x.note],i:setImgs(x)})));
+  sec("PROPS",["ชื่อพร็อพ","รายละเอียด","หมายเหตุ","จำนวน","สถานะ","ผู้ให้ยืม","รูปอ้างอิง"],[...pm.values()].map(x=>({v:[x.name,x.desc,x.note,x.qty||1,STT[x.status||"none"],x.borrower||""],i:x.imgs,s:x.status||"none",c:4})));
+  sec("ตัวละคร",["ตัวละคร","รายละเอียด","ลุคที่ใส่ในฉากนี้","","","หมายเหตุ","รูปตัวละคร"],ch.map(c=>({v:[c.name,c.desc,c.looks.filter(l=>l.scenes.includes(s.id)).map(l=>l.name+(l.day?" · "+l.day:"")).join(", ")||"(ยังไม่ได้กำหนดลุค)","","",c.note],i:c.imgs})));
+  sec("COSTUME (ชุดที่ตัวละครใส่ในฉากนี้)",["ตัวละคร","ชิ้นส่วน","ลุค","หมวด","สถานะ","รายละเอียด / หมายเหตุ","รูปอ้างอิง"],lk.flatMap(([c,l])=>p.costumes.filter(x=>x.lookId==l.id).sort((a,b)=>CATS.indexOf(a.cat)-CATS.indexOf(b.cat)).map(x=>({v:[c.name,x.name,l.name+(l.day?" · "+l.day:""),x.cat,STT[x.status||"none"],[x.desc,x.note,x.borrower?"ยืมจาก "+x.borrower:""].filter(Boolean).join(" | ")],i:x.imgs,s:x.status||"none",c:4}))));
+  r++});
+ const buf=await wb.xlsx.writeBuffer();
+ await saveFile((p.name||"project")+" - Art Department.xlsx",new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}))
+ }catch(e){toast("สร้างไฟล์ Excel ไม่สำเร็จ")}}
+const sortScenes=p=>p.scenes.sort((a,b)=>(parseInt(a.num)||0)-(parseInt(b.num)||0)||String(a.num).localeCompare(String(b.num)));
+const locOf=h=>{const r=parseHead(h||"");return r?r.loc:(h||"").trim()};
+function syncSets(p){p.scenes.forEach(s=>{if(!p.sets.some(x=>x.scenes.includes(s.id)))p.sets.push({id:uid(),name:s.loc||locOf(s.heading)||("ฉาก "+s.num),desc:"",note:"",props:[],scenes:[s.id],board:[],imgs:[]})})}
+function fixScenes(sc,old){old=old||[];let last=0;
+ sc.forEach(s=>{if(!s.num)s.num=String(last+1);last=parseInt(s.num)||last});
+ old.filter(o=>o.man&&!sc.some(s=>String(s.num)==String(o.num))).forEach(o=>sc.push(o));
+ const have=new Set(sc.map(s=>parseInt(s.num))),mx=Math.max(0,...sc.map(s=>parseInt(s.num)||0));
+ if(mx<=500)for(let n=1;n<=mx;n++)if(!have.has(n))sc.push({id:uid(),heading:"",num:String(n),text:""});
+ const used=new Set();sc.forEach(s=>{const o=old.find(x=>!used.has(x.id)&&String(x.num)==String(s.num));if(o){s.id=o.id;used.add(o.id);if(o.man&&!s.heading&&!s.text){s.heading=o.heading;s.text=o.text}}});
+ return sortScenes({scenes:sc})}
+const setImgs=x=>(x.board||[]).filter(b=>b.t=="img").map(b=>b.src);
+const curSet=()=>P()&&P().sets.find(x=>x.id==S.sv);
+const bsize=st=>{let W=1400,H=900;st.board.forEach(i=>{W=Math.max(W,i.x+i.w+300);H=Math.max(H,i.y+i.h+300)});return[W,H]};
+function bItem(b,p){const hs=["tl","tr","bl","br"].map(h=>`<i class="rh" data-h="${h}"></i>`).join(""),st=`left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;z-index:${b.z||1}`,dl=`<button class="bx" data-a="bdel" data-id="${b.id}" title="ลบ">${TR}</button>`;
+ if(b.t=="char"){const c=p.chars.find(y=>y.id==b.charId);if(!c)return "";const lk=c.looks.find(l=>l.id==b.lookId),its=lk?p.costumes.filter(x=>x.lookId==lk.id).slice(0,8):[],ts=Math.max(44,Math.round(b.w*.3));return `<div class="bi bc" data-id="${b.id}" data-cid="${c.id}" style="${st}" title="กดเพื่อดูรายละเอียดตัวละคร">${c.imgs[0]?`<img src="${c.imgs[0]}" draggable="false">`:`<div class="av2">${esc((c.name||"?")[0])}</div>`}<div class="bl">${esc(c.name)}${lk?`<small>${esc(lk.name)}${lk.day?" · "+esc(lk.day):""}</small>`:""}</div>${its.length?`<div class="lkt" style="width:${ts*2+6}px">${its.map(x=>x.imgs[0]?`<img src="${x.imgs[0]}" style="width:${ts}px;height:${ts}px">`:`<div class="lkn" style="width:${ts}px;height:${ts}px">${ICO[Math.max(0,CATS.indexOf(x.cat))]}</div>`).join("")}</div>`:""}${hs}${dl}<button class="bx2" data-a="blook" data-id="${b.id}" title="เปลี่ยนลุค">👕</button></div>`}
+ return `<div class="bi" data-id="${b.id}" style="${st}"><img src="${b.src}" draggable="false">${hs}${dl}</div>`}
+function vBoard(){const p=P(),st=p.sets.find(x=>x.id==S.sv);if(!st){S.sv=null;return vList("sets")}
+ const[W,H]=bsize(st);
+ return `<div class="bar"><button class="b g" data-a="bk">← Set/Scene ทั้งหมด</button><div>${sceneRefs(p,st.scenes)}</div><h1 style="margin:0">${esc(st.name)}</h1><span class="sp"></span><label class="b">+ เพิ่มรูป<input type="file" id="bimg" accept="image/*" multiple hidden></label><button class="b g" data-a="bchar">+ ตัวละคร</button><button class="b g" data-a="barr">จัดเรียงอัตโนมัติ</button><button class="b g" data-a="bexport">Export</button><button class="b g" data-a="edit" data-k="sets" data-id="${st.id}">แก้ไขรายละเอียด</button></div>
+ ${st.desc?`<p class="sub" style="margin-top:-8px">${esc(st.desc)}</p>`:""}<div class="bar" style="margin:0 0 10px"><span class="ref">ลากรูปเพื่อย้าย · ลากมุมทั้งสี่เพื่อย่อ/ขยาย · ลากพื้นหลังเพื่อเลื่อนมุมมอง · Ctrl+เลื่อนล้อเพื่อซูม · กดตัวละครเพื่อดูรายละเอียด</span><span class="sp"></span><button class="b g s" data-a="bz" data-d="-1">−</button><span id="bzp" class="ref" style="min-width:44px;text-align:center">${Math.round(bz()*100)}%</span><button class="b g s" data-a="bz" data-d="1">+</button><button class="b g s" data-a="bzf">พอดีจอ</button></div>
+ <div class="bw"><div class="bz" id="bzw" style="width:${W*bz()}px;height:${H*bz()}px"><div class="bd" id="bd" style="width:${W}px;height:${H}px;transform:scale(${bz()});transform-origin:0 0">${st.board.map(b=>bItem(b,p)).join("")}<i class="gl gv" id="gx"></i><i class="gl gh" id="gy"></i></div></div></div>`}
+function setList(L,q){const p=P();let l=p.sets.filter(x=>((x.name||"")+" "+(x.desc||"")).toLowerCase().includes(q));
+ const ord=x=>{const i=p.scenes.findIndex(s=>x.scenes.includes(s.id));return i<0?1e9:i};l=[...l].sort((a,b)=>ord(a)-ord(b));
+ if(!l.length){L.innerHTML=`<div class="em">ยังไม่มี Set วิเคราะห์บทหรือเพิ่มฉากในหน้าบท Set จะถูกสร้างให้ทุกฉากอัตโนมัติ</div>`;return}
+ L.innerHTML=`<div class="grid">${l.map(x=>{const im=setImgs(x);return `<div class="card h" data-a="ob" data-id="${x.id}"><div class="mood ${im.length==1?"n1":""}">${im.slice(0,4).map(s=>`<img src="${s}">`).join("")||"<span>ยังไม่มีรูป Mood</span>"}</div><div class="cb"><div>${sceneRefs(p,x.scenes)||'<span class="pill">ไม่ผูกฉาก</span>'}${sInfo(p,x)}</div><b>${esc(x.name)}</b><p>${im.length} รูป · ${(x.board||[]).filter(b=>b.t=="char").length} ตัวละคร · ${(x.props||[]).length} พร็อพ</p><div style="margin-top:8px">${acts("sets",x.id)}</div></div></div>`}).join("")}</div>`}
+async function addBoardImgs(files){const st=curSet();if(!st)return;
+ for(const f of files){const d=await upImg(f,800);if(!d)continue;
+  const dm=await new Promise(r=>{const im=new Image();im.onload=()=>r([im.width,im.height]);im.onerror=()=>r([4,3]);im.src=d});
+  const n=st.board.length,w=Math.min(300,dm[0]);st.board.push({id:uid(),t:"img",src:d,x:40+(n*36)%420,y:40+(n*36)%280,w,h:Math.round(w*dm[1]/dm[0]),z:n+1})}
+ save();render()}
+const bz=()=>S.bz||1;
+function fitBoard(){const st=curSet(),b=$("#bd");if(!st||!b)return;const[W,H]=bsize(st),z=bz(),w=$("#bzw");b.style.width=W+"px";b.style.height=H+"px";b.style.transform="scale("+z+")";if(w){w.style.width=W*z+"px";w.style.height=H*z+"px"}const l=$("#bzp");if(l)l.textContent=Math.round(z*100)+"%"}
+function setZoom(z){S.bz=Math.max(.25,Math.min(2.5,z));fitBoard();save()}
+function guides(x,y){const a=$("#gx"),c=$("#gy");if(a){a.style.display=x==null?"none":"block";a.style.left=x+"px"}if(c){c.style.display=y==null?"none":"block";c.style.top=y+"px"}}
+function autoArrange(){const st=curSet(),p=P();let x=40,y=40,rh=0;const W=1300;st.board.forEach(b=>{const ex=b.t=="char"&&b.lookId&&p.costumes.some(c=>c.lookId==b.lookId)?Math.max(44,Math.round(b.w*.3))*2+16:0,ww=b.w+ex;if(x+ww>W&&x>40){x=40;y+=rh+30;rh=0}b.x=x;b.y=y;x+=ww+30;rh=Math.max(rh,b.h)})}
+function fitZoom(){const st=curSet(),bw=document.querySelector(".bw");if(!st||!bw||!st.board.length){setZoom(1);return}let x0=1e9,y0=1e9,x1=0,y1=0;st.board.forEach(b=>{x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.w+160);y1=Math.max(y1,b.y+b.h)});const z=Math.min(1,(bw.clientWidth-40)/(x1-x0),(bw.clientHeight-40)/(y1-y0));setZoom(z);bw.scrollLeft=Math.max(0,x0*S.bz-20);bw.scrollTop=Math.max(0,y0*S.bz-20)}
+document.addEventListener("wheel",e=>{if(!e.ctrlKey)return;const w=e.target.closest&&e.target.closest(".bw");if(!w)return;e.preventDefault();setZoom(bz()*(e.deltaY<0?1.1:.9))},{passive:false});
+let bg=null;
+document.addEventListener("pointerdown",e=>{const el=e.target.closest&&e.target.closest(".bi");if(!el&&e.target.id=="bd"){const w=document.querySelector(".bw");if(w){e.preventDefault();bg={pan:1,w,sx:e.clientX,sy:e.clientY,l:w.scrollLeft,t:w.scrollTop,moved:false}}return}if(!el||e.target.closest(".bx,.bx2"))return;const st=curSet();if(!st)return;const b=st.board.find(x=>x.id==el.dataset.id);if(!b)return;
+ const h=e.target.closest(".rh");e.preventDefault();b.z=Math.max(1,...st.board.map(x=>x.z||1))+1;el.style.zIndex=b.z;
+ bg={el,b,m:h?h.dataset.h:"mv",sx:e.clientX,sy:e.clientY,x:b.x,y:b.y,w:b.w,hh:b.h,moved:false}});
+document.addEventListener("pointermove",e=>{if(!bg)return;if(bg.pan){bg.w.scrollLeft=bg.l-(e.clientX-bg.sx);bg.w.scrollTop=bg.t-(e.clientY-bg.sy);return}const dx=(e.clientX-bg.sx)/bz(),dy=(e.clientY-bg.sy)/bz();if(Math.abs(dx)+Math.abs(dy)>4/bz())bg.moved=true;const b=bg.b;
+ if(bg.m=="mv"){let nx=Math.max(0,bg.x+dx),ny=Math.max(0,bg.y+dy),gx=null,gy=null;const th=6/bz();
+  curSet().board.forEach(o=>{if(o==b)return;const xs=[o.x,o.x+o.w/2,o.x+o.w],ys=[o.y,o.y+o.h/2,o.y+o.h];[0,b.w/2,b.w].forEach(of=>xs.forEach(v=>{if(Math.abs(nx+of-v)<th){nx=v-of;gx=v}}));[0,b.h/2,b.h].forEach(of=>ys.forEach(v=>{if(Math.abs(ny+of-v)<th){ny=v-of;gy=v}}))});
+  b.x=Math.max(0,nx);b.y=Math.max(0,ny);guides(gx,gy)}
+ else{const left=bg.m[1]=="l",top=bg.m[0]=="t",r=bg.w/bg.hh,w=Math.max(60,bg.w+(left?-dx:dx)),h=w/r;b.w=w;b.h=h;b.x=left?Math.max(0,bg.x+bg.w-w):bg.x;b.y=top?Math.max(0,bg.y+bg.hh-h):bg.y}
+ const s=bg.el.style;s.left=b.x+"px";s.top=b.y+"px";s.width=b.w+"px";s.height=b.h+"px"});
+function bgEnd(){if(!bg)return;const d=bg;bg=null;if(d.pan)return;guides(null,null);if(d.moved){save();fitBoard()}else if(d.m=="mv"&&d.el.dataset.cid){S.back={sv:S.sv};S.ch=d.el.dataset.cid;S.view="chars";S.lk=null;S.q="";save();render()}}
+document.addEventListener("pointerup",bgEnd);document.addEventListener("pointercancel",bgEnd);
+function pickLook(cid){const p=P(),c=p.chars.find(x=>x.id==cid);if(!c)return;
+ modal(`<h2 style="margin-bottom:6px">เลือกลุคของ ${esc(c.name)}</h2><p class="ref" style="margin-bottom:12px">รูปชิ้นส่วนของลุคที่เลือกจะวางเป็นรูปเล็ก ๆ ข้างรูปตัวละคร</p><div class="lkp"><div class="lkc" data-a="bcadd" data-id="${cid}" data-lk=""><b>ไม่มี</b><span class="ref">ไม่ใส่ลุค</span></div>${c.looks.map(l=>{const its=p.costumes.filter(x=>x.lookId==l.id);return `<div class="lkc" data-a="bcadd" data-id="${cid}" data-lk="${l.id}"><b>${esc(l.name)}${l.day?` <span class="pill a">${esc(l.day)}</span>`:""}</b><span class="ref">${its.length} ชิ้น</span><div class="strip" style="padding:0">${its.slice(0,5).map(x=>x.imgs[0]?`<img src="${x.imgs[0]}">`:"").join("")}</div></div>`}).join("")}</div><div class="bar" style="justify-content:flex-end;margin:14px 0 0"><button class="b g" data-a="closeM">ปิด</button></div>`)}
+async function exportBoard(fmt){const p=P(),st=curSet();
+ const its=st?st.board.filter(b=>b.t=="img"||(b.t=="char"&&p.chars.some(c=>c.id==b.charId))):[];
+ if(!its.length){toast("กระดานยังไม่มีรูปให้ส่งออก");return}
+ toast("กำลังสร้างไฟล์...");
+ try{
+ const ths=b=>Math.max(44,Math.round(b.w*.3)),lkOf=b=>b.t!="char"||!b.lookId?[]:p.costumes.filter(x=>x.lookId==b.lookId).slice(0,8);
+ let x0=1e9,y0=1e9,x1=0,y1=0;
+ its.forEach(b=>{x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);let r=b.x+b.w,bt=b.y+b.h;const l=lkOf(b);if(l.length){const t=ths(b);r=b.x+b.w+10+t*2+6;bt=Math.max(bt,b.y+Math.ceil(l.length/2)*(t+6))}x1=Math.max(x1,r);y1=Math.max(y1,bt)});
+ const pad=40,head=76,W=Math.round(Math.max(x1-x0+pad*2,420)),H=Math.round(y1-y0+pad*2+head),sc=Math.min(2,4000/W,4000/H),cv=document.createElement("canvas");
+ cv.width=Math.round(W*sc);cv.height=Math.round(H*sc);const ctx=cv.getContext("2d");ctx.scale(sc,sc);
+ const srcs=new Set();its.forEach(b=>{if(b.t=="img")srcs.add(b.src);else{const c=p.chars.find(y=>y.id==b.charId);if(c&&c.imgs[0])srcs.add(c.imgs[0]);lkOf(b).forEach(x=>x.imgs[0]&&srcs.add(x.imgs[0]))}});
+ const imgs=new Map();await Promise.all([...srcs].map(s=>new Promise(r=>{const im=new Image();im.onload=()=>{imgs.set(s,im);r()};im.onerror=()=>r();im.src=s})));
+ const rr=(x,y,w,h,r)=>{ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()};
+ const cover=(im,x,y,w,h,r)=>{ctx.save();rr(x,y,w,h,r);ctx.clip();const a=im.width/im.height,b=w/h;let sw=im.width,sh=im.height,sx=0,sy=0;if(a>b){sw=im.height*b;sx=(im.width-sw)/2}else{sh=im.width/b;sy=(im.height-sh)/2}ctx.drawImage(im,sx,sy,sw,sh,x,y,w,h);ctx.restore()};
+ const font='"Inter","Sukhumvit Set","Noto Sans Thai",system-ui,sans-serif',ss=p.scenes.find(s=>st.scenes.includes(s.id));
+ ctx.fillStyle="#f5f5f7";ctx.fillRect(0,0,W,H);ctx.textBaseline="top";ctx.textAlign="left";
+ ctx.fillStyle="#1d1d1f";ctx.font="700 26px "+font;ctx.fillText((ss?"ฉาก "+ss.num+"  ":"")+st.name,pad,24);
+ ctx.fillStyle="#6e6e73";ctx.font="400 15px "+font;ctx.fillText([ss&&ss.ie,ss&&ss.time,p.name].filter(Boolean).join(" · "),pad,56);
+ const ox=pad-x0,oy=pad+head-y0;
+ [...its].sort((a,b)=>(a.z||1)-(b.z||1)).forEach(b=>{const x=b.x+ox,y=b.y+oy;
+  ctx.save();ctx.shadowColor="rgba(0,0,0,.25)";ctx.shadowBlur=14;ctx.shadowOffsetY=4;ctx.fillStyle="#fff";rr(x,y,b.w,b.h,14);ctx.fill();ctx.restore();
+  if(b.t=="img"){const im=imgs.get(b.src);if(im)cover(im,x,y,b.w,b.h,14);return}
+  const c=p.chars.find(z=>z.id==b.charId),im=c.imgs[0]&&imgs.get(c.imgs[0]),lk=c.looks.find(l=>l.id==b.lookId);
+  if(im)cover(im,x,y,b.w,b.h,14);else{ctx.save();rr(x,y,b.w,b.h,14);ctx.clip();const g=ctx.createLinearGradient(x,y,x+b.w,y+b.h);g.addColorStop(0,"#0a84ff");g.addColorStop(1,"#5e5ce6");ctx.fillStyle=g;ctx.fillRect(x,y,b.w,b.h);ctx.fillStyle="#fff";ctx.font="700 "+Math.round(b.w*.35)+"px "+font;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText((c.name||"?")[0],x+b.w/2,y+b.h/2);ctx.restore();ctx.textAlign="left";ctx.textBaseline="top"}
+  ctx.save();rr(x,y,b.w,b.h,14);ctx.clip();const gr=ctx.createLinearGradient(0,y+b.h-64,0,y+b.h);gr.addColorStop(0,"rgba(0,0,0,0)");gr.addColorStop(1,"rgba(0,0,0,.7)");ctx.fillStyle=gr;ctx.fillRect(x,y+b.h-64,b.w,64);ctx.restore();
+  ctx.fillStyle="#fff";ctx.textBaseline="alphabetic";ctx.font="700 16px "+font;ctx.fillText(c.name,x+10,y+b.h-(lk?24:10),b.w-20);
+  if(lk){ctx.font="400 12px "+font;ctx.fillText(lk.name+(lk.day?" · "+lk.day:""),x+10,y+b.h-8,b.w-20)}
+  ctx.textBaseline="top";const l=lkOf(b),t=ths(b);
+  l.forEach((it,i)=>{const tx=x+b.w+10+(i%2)*(t+6),ty=y+Math.floor(i/2)*(t+6);ctx.save();ctx.shadowColor="rgba(0,0,0,.25)";ctx.shadowBlur=8;ctx.shadowOffsetY=2;ctx.fillStyle="#e5e5ea";rr(tx,ty,t,t,10);ctx.fill();ctx.restore();
+   const i2=it.imgs[0]&&imgs.get(it.imgs[0]);if(i2)cover(i2,tx,ty,t,t,10);else{ctx.fillStyle="#6e6e73";ctx.font="400 "+Math.round(t*.45)+"px "+font;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(ICO[Math.max(0,CATS.indexOf(it.cat))],tx+t/2,ty+t/2);ctx.textAlign="left";ctx.textBaseline="top"}})});
+ const nm=((p.name||"project")+" - "+(ss?"ฉาก "+ss.num+" ":"")+st.name).replace(/[\\/:*?"<>|]+/g,"-");
+ if(fmt=="png"){const blob=await new Promise(r=>cv.toBlob(r,"image/png"));await saveFile(nm+".png",blob)}
+ else{if(!window.PDFLib){toast("โหลดตัวสร้าง PDF ไม่สำเร็จ ลองส่งออกเป็น PNG");return}
+  const d=atob(cv.toDataURL("image/jpeg",.92).split(",")[1]),bytes=new Uint8Array(d.length);for(let i=0;i<d.length;i++)bytes[i]=d.charCodeAt(i);
+  const doc=await PDFLib.PDFDocument.create(),jp=await doc.embedJpg(bytes),pg=doc.addPage([W,H]);pg.drawImage(jp,{x:0,y:0,width:W,height:H});
+  await saveFile(nm+".pdf",new Blob([await doc.save()],{type:"application/pdf"}))}
+ }catch(e){toast("ส่งออกไม่สำเร็จ")}}
+/* ---- team (online) mode ---- */
+const K2="artdept.ui",ONL={on:false,pending:true,ready:false,db:null,as:null,last:new Map(),docs:new Map(),timer:null,busy:false,again:false,watching:null,subs:[],local:[],msg:"",cls:"",migrated:false};
+const sj=o=>JSON.stringify(o,(k,v)=>v&&typeof v=="object"&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort()):v);
+const cnOf=(p,k)=>p.loaded?(p[k]||[]).length:((p.cnt||{})[k]||0);
+const errMsg=e=>({quota_exceeded:"พื้นที่เก็บข้อมูลของหน้าเว็บเต็ม",not_granted:"คุณมีสิทธิ์ดูอย่างเดียว ขอสิทธิ์ผู้ร่วมแก้ไขจากเจ้าของ",resource_exhausted:"ส่งคำสั่งถี่เกินไป ระบบจะลองใหม่เอง",invalid_argument:"ข้อมูลบางรายการใหญ่เกินกำหนด (รูปที่ยังไม่ได้อัปโหลด?)"}[e&&e.code]||"ซิงก์ไม่สำเร็จ "+((e&&e.message)||""));
+function setSync(t,c){ONL.msg=t;ONL.cls=c||"";const e=$("#sy");if(e){e.textContent=t;e.className="sy "+ONL.cls}}
+const mgBanner=()=>{const n=ONL.on&&ONL.ready&&!ONL.migrated?ONL.local.filter(l=>!S.projects.some(x=>x.id==l.id)).length:0;return n?`<div class="card cb mg"><b>พบโปรเจกต์ที่เก็บไว้ในเครื่องนี้ ${n} โปรเจกต์</b><p>อัปโหลดขึ้นทีมเพื่อให้ทุกคนเห็นและแก้ร่วมกันได้ (ข้อมูลในเครื่องจะไม่ถูกลบ)</p><button class="b" data-a="migrate">อัปโหลดขึ้นทีม</button></div>`:""};
+function dataBlob(d){const[h,b]=d.split(","),m=(h.match(/:(.*?);/)||[])[1]||"image/jpeg",s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new Blob([u],{type:m})}
+async function upImg(f,max){const d=await resize(f,max);if(!d)return null;if(!ONL.on)return d;if(!ONL.as){toast("บัญชีนี้ยังไม่มีสิทธิ์อัปโหลดรูป ขอสิทธิ์ผู้แก้ไขจากเจ้าของหน้าเว็บ");return null}
+ try{return (await ONL.as.upload(dataBlob(d))).url}catch(e){toast("อัปโหลดรูปไม่สำเร็จ: "+((e&&e.message)||(e&&e.code)||""));return null}}
+async function toData(u){if(u.startsWith("data:"))return u;const r=await fetch(u);if(!r.ok)throw 0;const b=await r.blob();return await new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.readAsDataURL(b)})}
+async function urlify(p){const cache=new Map(),f=async s=>{if(typeof s!="string"||!s.startsWith("data:"))return s;if(!cache.has(s))cache.set(s,(await ONL.as.upload(dataBlob(s))).url);return cache.get(s)};
+ p.cover=await f(p.cover||"");for(const k of["props","chars","costumes"])for(const x of p[k])x.imgs=await Promise.all((x.imgs||[]).map(f));
+ for(const s of p.sets){s.imgs=[];for(const b of s.board||[])if(b.t=="img")b.src=await f(b.src)}}
+function flat(p){const m=new Map(),b=`projects/${p.id}`,I=(k,x,o,ex)=>m.set(`${b}/items/${k}_${x.id}`,{...x,...(ex||{}),k,o});
+ m.set(b,{k:"project",id:p.id,name:p.name||"",type:p.type||"",desc:p.desc||"",director:p.director||"",team:p.team||"",cover:p.cover||"",scriptName:p.scriptName||"",sy:p.sy||0,n:S.projects.indexOf(p),cnt:{scenes:p.scenes.length,props:p.props.length,chars:p.chars.length,sets:p.sets.length}});
+ p.scenes.forEach((x,i)=>I("scene",x,i));p.props.forEach((x,i)=>I("prop",x,i));p.chars.forEach((x,i)=>I("char",x,i));p.costumes.forEach((x,i)=>I("costume",x,i));p.pending.forEach((x,i)=>I("pending",x,i));
+ p.sets.forEach((x,i)=>{const{board,...s}=x;I("set",s,i);(board||[]).forEach((y,j)=>I("board",y,j,{setId:x.id}))});
+ const t=p.scriptText||"";for(let i=0,c=0;i<t.length;i+=20000,c++)m.set(`${b}/script/c${c}`,{k:"script",i:c,t:t.slice(i,i+20000)});
+ return m}
+function diffOf(p){const m=flat(p),d=[],pre=`projects/${p.id}`;m.forEach((v,path)=>{const c=JSON.parse(JSON.stringify(v));if(ONL.last.get(path)!==sj(c))d.push([path,c])});ONL.last.forEach((_,path)=>{if((path==pre||path.startsWith(pre+"/"))&&!m.has(path))d.push([path,null])});return d}
+function queueSync(){if(!ONL.on)return;clearTimeout(ONL.timer);if(ONL.busy){ONL.again=true;return}ONL.timer=setTimeout(pushAll,400)}
+async function pushAll(){if(!ONL.on||!ONL.ready||ONL.busy)return;ONL.busy=true;let err=null;
+ try{const todo=[];S.projects.forEach(p=>{if(p.loaded)diffOf(p).forEach(x=>todo.push(x))});const ids=new Set(S.projects.map(p=>p.id));ONL.last.forEach((_,path)=>{if(!ids.has(path.split("/")[1]))todo.push([path,null])});
+  if(todo.length)setSync("กำลังบันทึก…","");
+  for(let i=0;i<todo.length;i+=6)await Promise.all(todo.slice(i,i+6).map(async([path,v])=>{const old=ONL.last.get(path);try{const r=ONL.db.doc(path);if(v===null){ONL.last.delete(path);ONL.docs.delete(path);await r.delete()}else{ONL.last.set(path,sj(v));ONL.docs.set(path,v);await r.set(v)}}catch(e){err=e;if(v!==null){if(old===undefined)ONL.last.delete(path);else ONL.last.set(path,old)}}}));
+  if(err){setSync("บันทึกไม่สำเร็จ","er");toast(errMsg(err));if(err.code=="resource_exhausted"||err.code=="unavailable")setTimeout(queueSync,3000)}else if(todo.length)setSync("บันทึกแล้ว · ทีม","ok");else if(!ONL.msg||ONL.msg.startsWith("กำลัง"))setSync("ออนไลน์ · ทีม","ok")}
+ finally{ONL.busy=false}
+ if(ONL.again){ONL.again=false;queueSync()}}
+function rebuild(pid){const p=S.projects.find(x=>x.id==pid);if(!p)return;const pre=`projects/${pid}/items/`,g={scene:[],prop:[],set:[],char:[],costume:[],pending:[],board:[]},sc=[];
+ ONL.docs.forEach((d,path)=>{if(path.startsWith(pre)){if(g[d.k])g[d.k].push(d)}else if(path.startsWith(`projects/${pid}/script/`))sc.push(d)});
+ const so=a=>a.sort((x,y)=>(x.o||0)-(y.o||0)),st=a=>a.map(({k,o,...r})=>r),bd=so(g.board);
+ p.scenes=st(so(g.scene));p.props=st(so(g.prop));p.chars=st(so(g.char));p.costumes=st(so(g.costume));p.pending=st(so(g.pending));
+ p.sets=st(so(g.set)).map(s=>({...s,board:bd.filter(b=>b.setId==s.id).map(({k,o,setId,...r})=>r)}));
+ p.scriptText=sc.sort((a,b)=>a.i-b.i).map(c=>c.t).join("");sortScenes(p);p.loaded=true}
+function onProjects(snap){let ch=false;
+ snap.docChanges().forEach(c=>{const d=c.doc.data(),id=c.doc.id,path="projects/"+id;
+  if(c.type=="removed"){ONL.last.delete(path);ONL.docs.delete(path);const i=S.projects.findIndex(x=>x.id==id);if(i>=0)S.projects.splice(i,1);ch=true;return}
+  if(ONL.last.get(path)===sj(d))return;ch=true;ONL.last.set(path,sj(d));ONL.docs.set(path,d);
+  let p=S.projects.find(x=>x.id==id);if(!p){p={id,scenes:[],pending:[],props:[],sets:[],costumes:[],chars:[],scriptText:"",loaded:false};S.projects.push(p)}
+  Object.assign(p,{name:d.name,type:d.type,desc:d.desc,director:d.director,team:d.team,cover:d.cover,scriptName:d.scriptName,sy:d.sy,cnt:d.cnt,n:d.n})});
+ if(ch)S.projects.sort((a,b)=>(a.n||0)-(b.n||0));
+ if(ch||!ONL.ready){ONL.ready=true;ONL.pending=false;setSync("ออนไลน์ · ทีม","ok");renderSafe()}}
+function onItems(pid,snap,kind){const p=S.projects.find(x=>x.id==pid);if(!p)return;const pend=p.loaded?diffOf(p):[];let ch=false;
+ snap.docChanges().forEach(c=>{const d=c.doc.data(),path=`projects/${pid}/${kind}/${c.doc.id}`;
+  if(c.type=="removed"){if(ONL.last.has(path)){ONL.last.delete(path);ONL.docs.delete(path);ch=true}return}
+  if(ONL.last.get(path)===sj(d))return;ch=true;ONL.last.set(path,sj(d));ONL.docs.set(path,d)});
+ const fk=kind=="items"?"_i":"_s",first=!p[fk];p[fk]=true;
+ if(!ch&&!first)return;
+ pend.forEach(([path,v])=>v===null?ONL.docs.delete(path):ONL.docs.set(path,v));
+ rebuild(pid);if(pend.length)queueSync();renderSafe()}
+function watchCur(){if(!ONL.on||!ONL.ready)return;const id=S.cur;if(ONL.watching===id)return;ONL.subs.forEach(u=>u());ONL.subs=[];ONL.watching=id;if(!id)return;
+ const p=S.projects.find(x=>x.id==id);if(!p)return;p._i=false;p._s=false;const er=e=>toast(errMsg(e));
+ ONL.subs.push(ONL.db.collection(`projects/${id}/items`).onSnapshot(s=>onItems(id,s,"items"),er),ONL.db.collection(`projects/${id}/script`).onSnapshot(s=>onItems(id,s,"script"),er))}
+function renderSafe(){clearTimeout(ONL.rt);const busy=()=>$("#md").classList.contains("o")||dr||bg||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&document.activeElement.closest("#mn"));
+ ONL.rt=setTimeout(function f(){if(busy()){ONL.rt=setTimeout(f,800);return}render()},60)}
+async function migrateLocal(){if(!ONL.as){toast("บัญชีนี้ยังไม่มีสิทธิ์อัปโหลดรูป ให้เจ้าของหน้าเว็บทำแทน");return}
+ toast("กำลังอัปโหลดโปรเจกต์ขึ้นทีม อาจใช้เวลาสักครู่…");let n=0;
+ try{for(const lp of ONL.local){if(S.projects.some(x=>x.id==lp.id))continue;const p=JSON.parse(JSON.stringify(lp));await urlify(p);p.loaded=true;S.projects.push(p);n++}
+  ONL.migrated=true;try{localStorage.setItem("artdept.migrated","1")}catch(e){}save();render();toast("อัปโหลด "+n+" โปรเจกต์แล้ว")}catch(e){toast("อัปโหลดไม่สำเร็จ: "+((e&&e.message)||(e&&e.code)||""))}}
+async function initOnline(){
+ try{if(!window.claude)throw 0;const[db,as]=await Promise.all([claude.use("db"),claude.use("assets")]);if(!db)throw 0;
+  ONL.db=db;ONL.as=as;ONL.local=S.projects;try{ONL.migrated=localStorage.getItem("artdept.migrated")=="1"}catch(e){}
+  try{const u=JSON.parse(localStorage.getItem(K2)||"null");if(u)Object.assign(S,u)}catch(e){}
+  S.projects=[];S.open={};S.sv=null;ONL.on=true;ONL.pending=true;setSync("กำลังเชื่อมต่อทีม…","");render();
+  const t=setTimeout(()=>{if(!ONL.ready){ONL.on=false;ONL.pending=false;S.projects=ONL.local;toast("เชื่อมต่อทีมไม่ได้ ใช้โหมดในเครื่องแทน");setSync("โหมดในเครื่อง","");render()}},10000);
+  ONL.db.collection("projects").onSnapshot(s=>{clearTimeout(t);onProjects(s)},e=>toast(errMsg(e)));
+ }catch(e){setSync("โหมดในเครื่อง","")}}
+/* drag to reorder */
+const dt=e=>e.target.closest&&e.target.closest("[data-drag]");
+let ph=null;
+function phMake(t){const tr=t.tagName=="TR",h=t.getBoundingClientRect().height,x=document.createElement(tr?"tr":"div"),cs=getComputedStyle(t);x.className="ph";
+ if(tr){const td=document.createElement("td");td.colSpan=12;td.style.height=h+"px";x.appendChild(td)}else{x.style.height=h+"px";x.style.margin=cs.margin;x.style.borderRadius=cs.borderRadius}return x}
+document.addEventListener("dragstart",e=>{const t=dt(e);if(!t)return;dr={k:t.dataset.drag,id:t.dataset.id,el:t};ph=phMake(t);e.dataTransfer.setData("text/plain","x");e.dataTransfer.effectAllowed="move";setTimeout(()=>{if(dr&&dr.el==t&&ph){t.after(ph);t.style.display="none"}})});
+function endDrag(){if(ph)ph.remove();if(dr&&dr.el)dr.el.style.display="";ph=null;dr=null}
+function dropNew(e){if(!dr||!ph||!ph.parentElement)return;e.preventDefault();
+ const ok=s=>s&&s.dataset&&s.dataset.drag==dr.k&&s!=dr.el;
+ let n=ph.nextElementSibling;while(n&&!ok(n))n=n.nextElementSibling;
+ let v=ph.previousElementSibling;while(v&&!ok(v))v=v.previousElementSibling;
+ const A=arr(dr.k),from=A.findIndex(x=>x.id==dr.id);
+ if(from>=0){const [it]=A.splice(from,1);let i=-1;if(n)i=A.findIndex(x=>x.id==n.dataset.id);else if(v)i=A.findIndex(x=>x.id==v.dataset.id)+1;A.splice(i<0?from:i,0,it)}
+ endDrag();save();render()}
+document.addEventListener("dragover",e=>{if(!dr||!ph)return;e.preventDefault();const t=dt(e);if(!t||t==dr.el||t.dataset.drag!=dr.k)return;
+ const r=t.getBoundingClientRect(),pr=t.parentElement.getBoundingClientRect(),vert=t.tagName=="TR"||r.width>pr.width*.8,
+  after=vert?e.clientY>r.top+r.height/2:e.clientX>r.left+r.width/2;
+ if(after?t.nextElementSibling!==ph:t.previousElementSibling!==ph){const sib=[...t.parentElement.children].filter(c=>c.dataset&&c.dataset.drag==dr.k&&c!=dr.el),f=sib.map(c=>[c,c.getBoundingClientRect()]);after?t.after(ph):t.before(ph);f.forEach(([c,r])=>{const n=c.getBoundingClientRect(),dx=r.left-n.left,dy=r.top-n.top;if((dx||dy)&&c.animate)c.animate([{transform:"translate("+dx+"px,"+dy+"px)"},{transform:"none"}],{duration:230,easing:"cubic-bezier(.2,.8,.2,1)"})})}});
+
+document.addEventListener("drop",dropNew);
+document.addEventListener("x-dead",e=>{const t=dt(e);
+ if(!dr||!t||t.dataset.drag!=dr.k||t.dataset.id==dr.id){dr=null;return}e.preventDefault();
+ const A=arr(dr.k),from=A.findIndex(x=>x.id==dr.id),ti=A.findIndex(x=>x.id==t.dataset.id);if(from<0||ti<0){dr=null;return}
+ const [it]=A.splice(from,1),ni=A.findIndex(x=>x.id==t.dataset.id);A.splice(from<ti?ni+1:ni,0,it);dr=null;save();render()});
+document.addEventListener("dragend",endDrag);
+document.addEventListener("keydown",e=>{if(e.key=="Escape")closeM()});
+S.projects.forEach(mig);S.lk=null;S.sortC=S.sortC||"def";if(!["scene","qty","qtyl","def"].includes(S.sort))S.sort="def";if(!["def","scene","char"].includes(S.sortC))S.sortC="def";S.stf=S.stf||"";S.stfC=S.stfC||"";S.sv=null;S.back=null;S.busy=false;S.theme=S.theme||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");applyTheme();
+render();
+initOnline();
+</script>
+</body>
+</html>
